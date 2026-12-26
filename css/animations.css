@@ -1,0 +1,25 @@
+/* Movement in the style of the earlier LPK site: shining buttons, glowing package buttons, lifting cards. */
+@media (prefers-reduced-motion:no-preference){
+  .btn::after{content:"";position:absolute;top:0;left:-100%;width:200%;height:100%;background:linear-gradient(to bottom right,transparent 0,rgb(255 255 255/.4) 50%,transparent 100%);transform:rotate(45deg);animation:shine 3s ease-in-out infinite;pointer-events:none}
+  .call-now::after{display:none}.o-form .btn{animation:glow-green 2s infinite}.offer[open] .o-pic img{animation:zoom 14s ease-out both}
+  .plan .btn{animation:glow-green 2s infinite}.plan.top .btn{animation-name:glow-blue}
+  .hero .line{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+  .js .hero .line>span{display:block;animation:rise 1s cubic-bezier(.16,.8,.2,1) both}
+  .hero .line:nth-child(2)>span{animation-delay:.12s!important}.hero .line:nth-child(3)>span{animation-delay:.24s!important}
+  .js .kicker,.js .hero .lede,.js .hero .cta{animation:fade .9s .55s both}
+  .belt ul{animation:belt 48s linear infinite}.belt:hover ul{animation-play-state:paused}
+  .offer[open]{animation:pop .5s cubic-bezier(.2,1.2,.4,1)}.badge{animation:float-badge 3s ease-in-out infinite}
+}
+@keyframes shine{0%{left:-100%;top:-100%}100%{left:200%;top:200%}}
+@keyframes glow-green{0%,100%{box-shadow:0 0 5px rgb(0 166 81/.5)}50%{box-shadow:0 0 20px rgb(0 166 81/.8)}}
+@keyframes glow-blue{0%,100%{box-shadow:0 0 5px rgb(0 71 171/.5)}50%{box-shadow:0 0 20px rgb(0 71 171/.8)}}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.94)}}
+@keyframes belt{to{transform:translateX(-100%)}}
+@keyframes zoom{from{transform:scale(1.14)}}
+@keyframes float-badge{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-10deg) translateY(-10px)}}
+@keyframes rise{from{transform:translateY(105%)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}
+  .level,.belt ul+ul{display:none!important}.belt{overflow-x:auto}.rail{scrollbar-width:thin}
+}
