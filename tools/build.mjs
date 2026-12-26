@@ -48,23 +48,23 @@ const crumbs = (...l) => ({ '@type': 'BreadcrumbList', itemListElement: l.map(([
 const menuItems = [
   ['Process', 'How we build, step by step', '#journey', 'M4 20h4v-5h4v-5h4V5h4'],
   ['Services', 'Homes, offices and factories', '#expertise', 'M3 21h18M5 21V8l7-5 7 5v13M10 21v-6h4v6'],
-  ['Designs', 'Ideas for your building', '#projects', 'M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M15.500 8.500h.01'],
-  ['Packages', 'Clear rates per sq ft', '#packages', 'M7 5h10M7 9h10M7 5c7 0 7 8 0 8l7 7'],
+  ['Designs', 'Ideas for your building', 'designs.html', 'M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M15.500 8.500h.01'],
+  ['Packages', 'Clear rates per sq ft', 'packages.html', 'M7 5h10M7 9h10M7 5c7 0 7 8 0 8l7 7'],
   ['Calculator', 'Cement, steel and brick count', 'guides/construction-material-calculator.html', 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01'],
-  ['Why us', 'What you can expect from us', '#why', 'M12 3l7 3v6c0 5-3 7.500-7 9-4-1.500-7-4-7-9V6zM9 12l2 2 4-4'],
+  ['About us', 'Who we are and how we work', 'about.html', 'M12 3l7 3v6c0 5-3 7.500-7 9-4-1.500-7-4-7-9V6zM9 12l2 2 4-4'],
   ['Guides', 'Answers before you build', '#guides', 'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14', 1]];
 const nav = (up, home) => { const h = home ? '' : up + 'index.html'; return `
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav${home ? '' : ' solid'}">
   <a class="brand" href="${home ? '#top' : up + 'index.html'}"><img src="${up}assets/icons/logo-mark.svg" width="96" height="33" alt=""><span>${e(name)}</span></a>
   <button class="burger" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
-  <nav id="menu" aria-label="Main">${menuItems.map(([t, d, to, i, only]) => `<a${only ? ' class="m-only"' : ''} href="${to.startsWith('#') ? h + to : up + to}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg><span>${t}<small>${d}</small></span></a>`).join('')}<a class="btn small" href="${h}#contact">Start your project</a>
+  <nav id="menu" aria-label="Main">${menuItems.map(([t, d, to, i, only]) => `<a${only ? ' class="m-only"' : ''} href="${to.startsWith('#') ? h + to : up + to}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg><span>${t}<small>${d}</small></span></a>`).join('')}<a class="btn small" href="${home ? '#contact' : up + 'contact.html'}">Start your project</a>
     <div class="m-foot m-only"><p>${e(c.tagline)}</p>${tel ? `<a href="tel:${tel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></svg>Call</a>` : ''}${wa ? `<a class="wa" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${name}, I would like to discuss a construction project.`)}" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z"/><path d="M8.500 8.500c0 4 3 7 7 7l1-2-2.300-1.200-1 1c-1.300-.5-2-1.300-2.500-2.500l1-1L10.500 7.500z"/></svg>WhatsApp</a>` : ''}</div></nav>
 </header>`; };
 const footer = up => `
 <footer>
   <div class="wrap foot">
-    <div class="foot-brand"><img src="${up}assets/images/logo.png" width="1200" height="813" alt="${e(name)}: ${e(c.tagline)}" loading="lazy"><p>Building construction company in ${e(city)}, ${e(c.address.region)}.</p></div>
+    <div class="foot-brand"><img src="${up}assets/images/logo.png" width="1200" height="813" alt="${e(name)}: ${e(c.tagline)}" loading="lazy"><p>Building construction company in ${e(city)}, ${e(c.address.region)}.</p><ul>${[['About us', 'about'], ['Packages and rates', 'packages'], ['Building designs', 'designs'], ['Contact us', 'contact']].map(([t, f]) => `<li><a href="${up}${f}.html">${t}</a></li>`).join('')}</ul></div>
     <div><h2>Services</h2><ul>${services.map(s => `<li><a href="${up}services/${s.slug}.html">${e(s.name)}</a></li>`).join('')}</ul></div>
     <div><h2>Guides</h2><ul><li><a href="${up}${calcUrl}">Construction material calculator</a></li>${guides.map(g => `<li><a href="${up}guides/${g.slug}.html">${e(g.title.split(':')[0])}</a></li>`).join('')}</ul></div>
     <div><h2>Contact</h2><ul>
@@ -132,15 +132,15 @@ const field = (id, label, input, wide) => `<div class="field${wide ? ' wide' : '
 const sel = (id, opts) => `<select id="${id}" name="${id}"><option value="">Choose one</option>${opts.map(o => `<option>${e(o)}</option>`).join('')}</select>`;
 
 /* ---------- packages and estimator ---------- */
-const packages = up => { const P = c.packages, pick = Math.max(0, P.findIndex(p => p.popular));
+const packages = (up, full) => { const P = c.packages, pick = Math.max(0, P.findIndex(p => p.popular));
   return `
 <section class="packages dark" id="packages" aria-labelledby="pk-h" data-pick="${pick}">
-  <div class="wrap"><h2 id="pk-h">Clear rates, named materials.</h2><p class="intro">Choose a package, enter your built-up area and see a starting figure. Material brands are listed so you can compare fairly.</p>
+  <div class="wrap"><h2 id="pk-h">${full ? 'Choose a package' : 'Clear rates, named materials.'}</h2><p class="intro">Choose a package, enter your built-up area and see a starting figure. Material brands are listed so you can compare fairly.</p>
   <form class="est" novalidate><fieldset><legend>Package</legend>${P.map((p, i) => `<label><input type="radio" name="pkg" value="${i}"${i === pick ? ' checked' : ''}><span>${e(p.name)}</span></label>`).join('')}</fieldset>
     <div class="area"><label for="area">Built-up area in sq ft</label><input id="area" type="number" inputmode="numeric" min="100" max="50000" step="50" value="1200"></div>
     <output for="area" aria-live="polite"><b></b><span></span></output><a class="btn" href="#contact">Get a detailed quote</a></form>
   <div class="plans">${P.map((p, i) => `<article class="plan p${i}${p.popular ? ' top' : ''}">${p.popular ? '<span class="ribbon">Most Popular</span>' : ''}<h3>${e(p.name)}</h3><p class="rate">Rs. ${p.rate.join(' - ')} <span>/ Sq.Ft</span></p><ul><li>Min Area: ${p.minArea} Sq.Ft</li>${p.items.map(t => `<li>${e(t)}</li>`).join('')}</ul><a class="btn" href="#contact" data-plan="${i}" aria-label="Book now: ${e(p.name)}">Book Now</a></article>`).join('')}</div>
-  <p class="calc-link"><a href="${up}${calcUrl}">Work out the cement, steel, bricks and sand for your house</a></p><p class="note">Starting figures for budgeting, not a quotation. Ask us what falls outside the rate for your plot, such as compound wall, sump and approval fees.</p></div>
+  <p class="calc-link">${full ? '' : `<a href="${up}packages.html">Compare all three packages</a> `}<a href="${up}${calcUrl}">Work out the cement, steel, bricks and sand for your house</a></p><p class="note">Starting figures for budgeting, not a quotation. Ask us what falls outside the rate for your plot, such as compound wall, sump and approval fees.</p></div>
   <script type="application/json" class="pk-data">${JSON.stringify(P.map(p => ({ n: p.name, r: p.rate, m: p.minArea })))}</script>
 </section>
 `; };
@@ -173,6 +173,27 @@ const offer = (up, delay) => { const o = c.popup, low = c.packages.reduce((a, b)
     ${tel ? `<a class="btn ghost call-now" href="tel:${tel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></svg> Call ${e(c.phone)}</a>` : ''}
     <small>*${o.startingPrice ? 'Conditions apply. Call us for details.' : `${e(low.name)} package, from ${inr(low.minArea)} sq ft.`}</small></div>
 </dialog>`; };
+
+/* ---------- contact section ---------- */
+const contact = (up, h = 'h2', head = 'Let’s Build Something Extraordinary.') => `
+<section class="contact dark" id="contact" aria-labelledby="k-h">
+  <div class="wrap k-grid"><div><${h} id="k-h">${e(head)}</${h}><p class="intro">Tell us about your plot and plans. Your message opens in ${wa || !c.email ? 'WhatsApp' : 'your email app'}, ready to send.</p>
+    <dl>${c.contactPerson ? `<div><dt>Contact</dt><dd>${e(c.contactPerson)}</dd></div>` : ''}<div><dt>Phone</dt><dd>${tel ? `<a href="tel:${tel}">${e(c.phone)}</a>` : todo('Phone number to be added')}</dd></div>
+    <div><dt>WhatsApp</dt><dd>${wa ? `<a href="https://wa.me/${wa}" rel="noopener">Chat with us</a>` : todo('WhatsApp number to be added')}</dd></div>
+    <div><dt>Email</dt><dd>${c.email ? `<a href="mailto:${e(c.email)}">${e(c.email)}</a>` : todo('Email address to be added')}</dd></div>
+    <div><dt>Office</dt><dd>${c.address.street ? e(addr) : `${todo('Street address to be added')}<br>${e(addr)}`}${c.mapUrl ? `<br><a href="${e(c.mapUrl)}" rel="noopener">Get directions</a>` : ''}</dd></div>
+    <div><dt>Follow us</dt><dd>${socials.length ? socials.map(([k, v]) => `<a href="${e(v)}" rel="me noopener">${cap(k)}</a>`).join(', ') : todo('Social media links to be added')}</dd></div></dl></div>
+  <form id="enquiry" data-wa="${wa}" data-email="${e(c.email)}" data-company="${e(name)}" novalidate>
+    ${field('name', 'Name', '<input id="name" name="name" autocomplete="name" required>')}
+    ${field('phone', 'Phone', '<input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required>')}
+    ${field('email', 'Email <small>(optional)</small>', '<input id="email" name="email" type="email" autocomplete="email">')}
+    ${field('type', 'Project type', sel('type', [...services.map(s => s.name), 'Renovation or extension', 'Not sure yet']))}
+    ${field('location', 'Project location', '<input id="location" name="location" placeholder="Area or village">')}
+    ${field('budget', 'Estimated budget', sel('budget', ['Below ₹25 lakh', '₹25 to 50 lakh', '₹50 lakh to ₹1 crore', '₹1 to 3 crore', 'Above ₹3 crore', 'Not decided']))}
+    ${field('details', 'Project description', '<textarea id="details" name="details" rows="4" placeholder="Plot size, number of floors, when you want to start"></textarea>', 1)}
+    <div class="field wide"><button class="btn" type="submit">${wa || !c.email ? 'Send on WhatsApp' : 'Send by email'}</button><p class="status" role="status"></p></div>
+  </form></div>
+</section>`;
 
 /* ---------- home ---------- */
 page({ file: 'index.html', home: true, title: `Construction Company in ${city}`,
@@ -238,24 +259,7 @@ ${c.packages?.length ? packages(up) : ''}
   <div class="wrap"><h2 id="r-h">Your Vision. Our Engineering. One Extraordinary Result.</h2><p class="lede">Let’s create spaces that inspire, perform, and stand the test of time.</p><a class="btn" href="#contact">Start Your Construction Journey</a></div>
 </section>
 
-<section class="contact dark" id="contact" aria-labelledby="k-h">
-  <div class="wrap k-grid"><div><h2 id="k-h">Let’s Build Something Extraordinary.</h2><p class="intro">Tell us about your plot and plans. Your message opens in ${wa || !c.email ? 'WhatsApp' : 'your email app'}, ready to send.</p>
-    <dl>${c.contactPerson ? `<div><dt>Contact</dt><dd>${e(c.contactPerson)}</dd></div>` : ''}<div><dt>Phone</dt><dd>${tel ? `<a href="tel:${tel}">${e(c.phone)}</a>` : todo('Phone number to be added')}</dd></div>
-    <div><dt>WhatsApp</dt><dd>${wa ? `<a href="https://wa.me/${wa}" rel="noopener">Chat with us</a>` : todo('WhatsApp number to be added')}</dd></div>
-    <div><dt>Email</dt><dd>${c.email ? `<a href="mailto:${e(c.email)}">${e(c.email)}</a>` : todo('Email address to be added')}</dd></div>
-    <div><dt>Office</dt><dd>${c.address.street ? e(addr) : `${todo('Street address to be added')}<br>${e(addr)}`}${c.mapUrl ? `<br><a href="${e(c.mapUrl)}" rel="noopener">Get directions</a>` : ''}</dd></div>
-    <div><dt>Follow us</dt><dd>${socials.length ? socials.map(([k, v]) => `<a href="${e(v)}" rel="me noopener">${cap(k)}</a>`).join(', ') : todo('Social media links to be added')}</dd></div></dl></div>
-  <form id="enquiry" data-wa="${wa}" data-email="${e(c.email)}" data-company="${e(name)}" novalidate>
-    ${field('name', 'Name', '<input id="name" name="name" autocomplete="name" required>')}
-    ${field('phone', 'Phone', '<input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required>')}
-    ${field('email', 'Email <small>(optional)</small>', '<input id="email" name="email" type="email" autocomplete="email">')}
-    ${field('type', 'Project type', sel('type', [...services.map(s => s.name), 'Renovation or extension', 'Not sure yet']))}
-    ${field('location', 'Project location', '<input id="location" name="location" placeholder="Area or village">')}
-    ${field('budget', 'Estimated budget', sel('budget', ['Below ₹25 lakh', '₹25 to 50 lakh', '₹50 lakh to ₹1 crore', '₹1 to 3 crore', 'Above ₹3 crore', 'Not decided']))}
-    ${field('details', 'Project description', '<textarea id="details" name="details" rows="4" placeholder="Plot size, number of floors, when you want to start"></textarea>', 1)}
-    <div class="field wide"><button class="btn" type="submit">${wa || !c.email ? 'Send on WhatsApp' : 'Send by email'}</button><p class="status" role="status"></p></div>
-  </form></div>
-</section>` });
+${contact(up)}` });
 
 /* ---------- service pages ---------- */
 for (const s of services) page({ file: `services/${s.slug}.html`, title: s.title, desc: s.desc,
@@ -317,6 +321,41 @@ page({ file: calcUrl, script: 'calculator.js', title: 'Construction Material Cal
   <div class="t-scroll" tabindex="0" role="region" aria-label="Material table"><table class="sizes"><thead><tr><th scope="col">Built-up area</th>${K.perSqFt.map(m => `<th scope="col">${e(m.name.split(' (')[0])}<small>${e(m.unit)}</small></th>`).join('')}</tr></thead><tbody>${[600, 800, 1000, 1200, 1500, 2000].map(a => `<tr><th scope="row">${inr(a)} sq ft</th>${K.perSqFt.map(m => `<td>${range(m, a)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>
 <section class="body plain"><div class="wrap two"><div><h2>How the calculation works</h2><p>Room areas are added together, then increased by ${K.wallsPercent}% for walls, passages and stairs. That gives the built-up area of one floor. We multiply it by the number of floors, then by the usual quantity of each material per square foot.</p><ul class="ticks">${K.perSqFt.map(m => `<li>${e(m.name)}: ${m.min} to ${m.max} ${e(m.unit)} per sq ft</li>`).join('')}</ul><p>Your soil, column spacing and number of floors change the real figure. <a href="${up}services/structural-engineering-coimbatore.html">A structural design</a> gives exact quantities.</p></div><div><h2>Common questions</h2>${qa(calcFaq, up)}</div></div></section>
 <section class="light body"><div class="wrap"><h2>Want exact quantities for your plot?</h2><p class="intro">Send us your plan or plot size. We will prepare a detailed estimate.</p><p><a class="btn" href="${up}index.html#contact">Get a detailed quote</a></p></div></section>` });
+
+/* ---------- about, packages, designs, contact ---------- */
+const crumb = (up, t) => `<nav class="crumb" aria-label="Breadcrumb"><a href="${up}index.html">Home</a> / <span aria-current="page">${t}</span></nav>`;
+page({ file: 'about.html', title: 'About Us', desc: `About ${name}: a building contractor in ${city} led by ${c.contactPerson}. How we design, build and hand over homes and commercial buildings.`,
+  ld: [business(), { '@type': 'AboutPage', name: `About ${name}`, about: { '@id': (site || '') + '#business' } }, crumbs(['Home', ''], ['About us', 'about.html'])],
+  body: up => `
+<section class="p-hero dark"><div class="wrap">${crumb(up, 'About us')}<h1>About ${e(name)}</h1><p class="intro">We are a building construction company in ${e(city)}, led by ${e(c.contactPerson)}. One team handles your design, structure, approvals and site work, so you have one person to call.</p><a class="btn" href="contact.html">Talk to us</a></div><div class="p-img">${pic('structural', 'Two workers in helmets and reflective vests on a reinforced concrete slab', up, { eager: 1 })}</div></section>
+<section class="light body"><div class="wrap two"><div><h2>What we build</h2><ul class="ticks">${services.slice(0, 3).map(s => `<li><a href="services/${s.slug}.html">${e(s.name)}</a>: ${e(s.short)}</li>`).join('')}</ul></div><div><h2>What we also do</h2><ul class="ticks">${services.slice(3).map(s => `<li><a href="services/${s.slug}.html">${e(s.name)}</a>: ${e(s.short)}</li>`).join('')}</ul></div></div></section>
+<section class="why body plain"><div class="wrap"><h2>What you can expect from us</h2><ul class="v-grid">${values.map(([t, d, i]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg><h3>${t}</h3><p>${e(d)}</p></li>`).join('')}</ul></div></section>
+<section class="light body"><div class="wrap two"><div><h2>Where we work</h2><p>${c.areas.map(e).join(', ')} and nearby places around ${e(city)}.</p></div><div><h2>Our office</h2><p>${e(addr)}</p><p>${tel ? `<a href="tel:${tel}">${e(c.phone)}</a>` : ''}${c.mapUrl ? `<br><a href="${e(c.mapUrl)}" rel="noopener">Get directions</a>` : ''}</p></div></div></section>` });
+
+const rowNames = ['Steel', 'Cement', 'Pipes', 'Electrical', 'Elevation'];
+const pkFaq = [
+  ['What is built-up area?', 'The total area of all floors, including walls, stairs and covered balconies. The package rate is multiplied by this area.'],
+  ['Can I change a brand or finish?', 'Yes. Tell us what you prefer before work starts and we will revise the rate and write it into the agreement.'],
+  ['What if my house is smaller than the minimum area?', 'Call us. Small houses can still be built, but the rate per square foot is worked out separately.']];
+page({ file: 'packages.html', title: `House Construction Packages and Rates in ${city}`, desc: `House construction packages in ${city} from ₹${inr(low)} per sq ft. Compare steel, cement, pipe and electrical brands in each package and estimate your cost.`,
+  ld: [business(), faqLd(pkFaq), crumbs(['Home', ''], ['Packages', 'packages.html'])],
+  body: up => `
+<section class="p-hero dark slim"><div class="wrap">${crumb(up, 'Packages')}<h1>House construction packages and rates</h1><p class="intro">Three packages from ₹${inr(low)} to ₹${inr(high)} per sq ft. Every package names the brands we use, so you know what you are paying for.</p></div></section>
+${packages(up, 1)}
+<section class="light body"><div class="wrap"><h2>Compare the packages</h2>${table([['', ...c.packages.map(p => p.name)], ['Rate per sq ft', ...c.packages.map(p => '₹' + p.rate.map(inr).join(' to ₹'))], ['Minimum area', ...c.packages.map(p => `${inr(p.minArea)} sq ft`)], ...rowNames.map(r => [r, ...c.packages.map(p => (p.items.find(t => t.startsWith(r + ':')) || ': -').split(': ')[1])])])}<p class="calc-link"><a href="guides/house-construction-cost-coimbatore.html">See the total cost for common house sizes</a> <a href="guides/compare-construction-quotes-coimbatore.html">How to compare quotes</a></p></div></section>
+<section class="body plain"><div class="wrap two"><h2>Questions about packages</h2>${qa(pkFaq, up)}</div></section>
+${contact(up, 'h2', 'Get a quote for your plot')}` });
+
+page({ file: 'designs.html', title: 'House and Building Designs', desc: `Design ideas for villas, apartments, offices, factories and shops from ${name}, ${city}. Pick a design and we will plan it for your plot and budget.`,
+  ld: [business(), { '@type': 'CollectionPage', name: 'Building designs', about: { '@id': (site || '') + '#business' } }, crumbs(['Home', ''], ['Designs', 'designs.html'])],
+  body: up => `
+<section class="p-hero dark slim"><div class="wrap">${crumb(up, 'Designs')}<h1>House and building designs</h1><p class="intro">Design ideas for homes, apartments, offices, factories and shops. Pick one you like and we will plan it for your plot and budget.</p></div></section>
+<section class="light body"><div class="wrap d-list">${c.projects.map((p, i) => `<article>${pic(p.image, p.alt, up, { sizes: '(min-width:900px) 50vw, 100vw', eager: i === 0 })}<div><p class="meta">${e(p.category)}</p><h2>${e(p.name)}</h2><p>${e(p.text)}</p><ul class="ticks">${p.detail.map(d => `<li>${e(d)}</li>`).join('')}</ul><a class="btn" href="contact.html">Plan a building like this</a></div></article>`).join('')}</div></section>
+<section class="body plain"><div class="wrap"><h2>Want a design of your own?</h2><p class="intro">We draw plans and 3D elevations for your plot, and can follow your vastu preference.</p><p class="calc-link"><a href="services/architectural-design-coimbatore.html">See our design service</a></p></div></section>` });
+
+page({ file: 'contact.html', title: 'Contact Us', desc: `Contact ${name} in ${city}. Call or WhatsApp ${c.phone} for a house plan, a site visit or a construction quote.`,
+  ld: [business(), { '@type': 'ContactPage', name: `Contact ${name}`, about: { '@id': (site || '') + '#business' } }, crumbs(['Home', ''], ['Contact us', 'contact.html'])],
+  body: up => `<div class="k-page">${contact(up, 'h1', `Contact ${name}`)}</div>` });
 
 /* ---------- 404, sitemap, robots, manifest ---------- */
 page({ file: '404.html', title: 'Page not found', desc: 'This page does not exist.', ld: [business()], body: () => `<section class="p-hero dark nf"><div class="wrap"><h1>This page isn’t on the drawing.</h1><p class="intro">The address may have changed. Start again from the home page.</p><a class="btn" href="${site || './'}">Go to the home page</a></div></section>` });
