@@ -1,0 +1,61 @@
+{
+  "_help": "Edit the values between quotes, then run: node tools/build.mjs (GitHub runs this for you on every push). Leave a value empty to show 'to be added' on the site.",
+  "companyName": "LPK Construction",
+  "tagline": "We Build Your Dream House",
+  "phone": "82200 66622",
+  "whatsapp": "82200 66622",
+  "email": "info@lpkconstruction.com",
+  "contactPerson": "Er. L. Praveen Kumar",
+  "address": { "street": "74, Kanadhara Lane, Rangai Gowdar Street", "locality": "Coimbatore", "region": "Tamil Nadu", "postalCode": "641001", "country": "IN" },
+  "openingHours": [],
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=LPK+Construction%2C+74+Kanadhara+Lane%2C+Rangai+Gowdar+Street%2C+Coimbatore+641001",
+  "social": { "facebook": "", "instagram": "https://www.instagram.com/lpk_construction/", "youtube": "", "linkedin": "" },
+  "siteUrl": "",
+  "googleSiteVerification": "",
+  "googleAnalyticsId": "",
+  "areas": ["Saravanampatti", "Vadavalli", "Thudiyalur", "Kovaipudur", "Peelamedu", "Singanallur", "Ganapathy", "Kalapatti", "Sulur", "Saibaba Colony", "R.S. Puram", "Podanur"],
+  "popup": {
+    "enabled": true,
+    "delaySeconds": 1.5,
+    "repeatMinutes": 5,
+    "oncePerVisit": false,
+    "headline": "Planning to build your dream house?",
+    "repeatHeadline": "Still planning your house? Let’s talk.",
+    "text": "Get a free quote for your plot. Leave your number and send it to us on WhatsApp.",
+    "points": ["Plan, 3D elevation and estimate", "Plan approval and bank loan help", "Named material brands"],
+    "startingPrice": ""
+  },
+  "brands": {
+    "title": "Materials we build with", "onlyWithLogo": true,
+    "items": [
+      {"name": "Tata Tiscon", "type": "Steel"},
+      {"name": "UltraTech", "type": "Cement"},
+      {"name": "Supreme", "type": "Pipes"},
+      {"name": "Vizag", "type": "Steel"},
+      {"name": "Ramco", "type": "Cement"},
+      {"name": "Fybros", "type": "Electrical"},
+      {"name": "Vaasavi", "type": "Pipes"},
+      {"name": "Indrola", "type": "Steel"},
+      {"name": "Finolex", "type": "Wires"},
+      {"name": "Dalmia", "type": "Cement"},
+      {"name": "Kundan", "type": "Electrical"},
+      {"name": "Kavery", "type": "Pipes"},
+      {"name": "Aishwaryam", "type": "Steel"},
+      {"name": "JSW", "type": "Cement"},
+      {"name": "Power", "type": "Pipes"},
+      {"name": "Maha", "type": "Cement"}
+    ]
+  },
+  "packages": [
+    { "name": "Basic / Standard", "rate": [1950, 2000], "minArea": 1000, "items": ["Steel: Indrola / Aishwaryam", "Cement: JSW / Maha", "Red Bricks / Fly Ash", "Wood: Teak Main, UPVC Windows", "Electrical: Kundan / Fybros", "Pipes: Power / Kavery", "Elevation: Nil"] },
+    { "name": "Premium", "popular": true, "rate": [2100], "minArea": 1200, "items": ["Steel: Tata Tiscon / Vizag", "Cement: Dalmia / Ramco", "1st Quality Red Bricks", "Wood: Teak Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Finolex / Supreme", "Elevation: Normal"] },
+    { "name": "Luxury", "rate": [2450], "minArea": 1200, "items": ["Steel: Tata Tiscon / Vizag", "Cement: Ramco / UltraTech", "Teak Main Door", "Wood: Teak/Padauk Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Supreme / Vaasavi", "Elevation: Included"] }
+  ],
+  "projects": [
+    { "name": "Brick Tower Villa", "category": "Luxury residential villas", "location": "", "image": "villa", "alt": "Two-storey villa at dusk with an exposed brick stair tower, teak screen and lit balcony", "text": "A two-storey family home organised around an exposed brick stair tower.", "detail": ["Covered car porch under the first floor, with a separate entrance court", "Deep balcony overhang that shades the living room glass", "Teak screen for privacy on the street side", "Roof terrace with pergola"] },
+    { "name": "Alternating Balcony Apartments", "category": "Modern apartments", "location": "", "image": "apartments", "alt": "Six-storey apartment building over stilt parking, with staggered balconies and brick side bays", "text": "Six floors over stilt parking, with balconies staggered for shade and privacy.", "detail": ["Stilt level kept free for parking and rainwater services", "Balconies alternate floor by floor, so each one shades the home below", "Brick end bays mark the stair and service cores"] },
+    { "name": "Glass and Brick Office", "category": "Commercial office buildings", "location": "", "image": "office", "alt": "Seven-storey glass office building with a tall exposed brick core", "text": "Seven column-free office floors served by one solid brick core.", "detail": ["Lifts, stairs and toilets grouped in the brick core", "Vertical fins reduce glare on the glazed front", "Planted pavement and covered drop-off at street level"] },
+    { "name": "Northlight Production Shed", "category": "Industrial facilities", "location": "", "image": "factory", "alt": "Industrial building with a saw-tooth roof, four loading doors and a glazed office block", "text": "A saw-tooth roofed factory with a two-storey office block at the front.", "detail": ["Saw-tooth roof brings even daylight on to the shop floor", "Four loading bays facing a concrete yard", "Visitor and office entrance kept apart from vehicles"] },
+    { "name": "Arcade Hotel and Retail", "category": "Retail and hospitality spaces", "location": "", "image": "hotel", "alt": "Three-storey building at dusk with tall brick piers, a shaded arcade and outdoor tables", "text": "Shops and a café behind a shaded brick arcade, with rooms on two floors above.", "detail": ["Covered arcade gives shade and rain cover to shopfronts", "Repeating brick piers set the rhythm of the street front", "Warm lighting designed into the soffits"] }
+  ]
+}
