@@ -16,8 +16,9 @@ Open `site.config.json` and check `phone`, `whatsapp`, `email`, `address`, `soci
 | `googleSiteVerification` | The code from Google Search Console (HTML tag method, only the `content` value) |
 | `googleAnalyticsId` | `"G-XXXXXXXXXX"` |
 | `contactPerson` | Name shown in the contact section |
-| `popup` | The contact pop-up. `delaySeconds`: wait after the page opens. `repeatMinutes`: show again after this many minutes while the visitor stays (0 turns this off). `oncePerVisit`: true shows it only once. `headline`, `repeatHeadline`, `text` and `points`: the wording. Leave `startingPrice` empty to use the lowest package rate, or enter a number such as `"1800"`. To see it straight away, add `#offer` to the page address |
+| `popup` | The contact pop-up. `delaySeconds`: wait after the page opens. `guideDelaySeconds`: the longer wait on articles and the calculator. `repeatMinutes`: show again after this many minutes while the visitor stays (0 turns this off). `oncePerVisit`: true shows it only once. `headline`, `repeatHeadline`, `text` and `points`: the wording. Leave `startingPrice` empty to use the lowest package rate, or enter a number such as `"1800"`. To see it straight away, add `#offer` to the page address |
 | `brands` | The scrolling strip of material brands. To show an official logo, save it in `assets/brands` named after the brand, for example `ultratech.png` or `tata-tiscon.png`. The list of file names is in `assets/brands/README.txt` |
+| `calculator` | Material calculator. `perSqFt` holds the lowest and highest quantity for each square foot. `wallsPercent` is added to room areas for walls and stairs |
 | `packages` | Rates, minimum areas and materials. The estimator uses these numbers |
 | `projects` | The Designs section. `location` is optional: fill it in only for a real completed building |
 

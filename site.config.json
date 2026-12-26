@@ -13,10 +13,11 @@
   "siteUrl": "",
   "googleSiteVerification": "",
   "googleAnalyticsId": "",
-  "areas": ["Saravanampatti", "Vadavalli", "Thudiyalur", "Kovaipudur", "Peelamedu", "Singanallur", "Ganapathy", "Kalapatti", "Sulur", "Saibaba Colony", "R.S. Puram", "Podanur"],
+  "areas": ["Perur", "Sundakkamuthur", "Saravanampatti", "Vadavalli", "Thudiyalur", "Kovaipudur", "Peelamedu", "Singanallur", "Ganapathy", "Kalapatti", "Sulur", "Saibaba Colony", "R.S. Puram", "Podanur"],
   "popup": {
     "enabled": true,
     "delaySeconds": 1.5,
+    "guideDelaySeconds": 20,
     "repeatMinutes": 5,
     "oncePerVisit": false,
     "headline": "Planning to build your dream house?",
@@ -51,6 +52,16 @@
     { "name": "Premium", "popular": true, "rate": [2100], "minArea": 1200, "items": ["Steel: Tata Tiscon / Vizag", "Cement: Dalmia / Ramco", "1st Quality Red Bricks", "Wood: Teak Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Finolex / Supreme", "Elevation: Normal"] },
     { "name": "Luxury", "rate": [2450], "minArea": 1200, "items": ["Steel: Tata Tiscon / Vizag", "Cement: Ramco / UltraTech", "Teak Main Door", "Wood: Teak/Padauk Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Supreme / Vaasavi", "Elevation: Included"] }
   ],
+  "calculator": {
+    "wallsPercent": 25,
+    "perSqFt": [
+      { "name": "Cement", "unit": "bags", "min": 0.4, "max": 0.5, "round": 5, "note": "50 kg bags, for concrete, brickwork, plaster and flooring" },
+      { "name": "Steel (TMT bars)", "unit": "kg", "min": 3.5, "max": 4.5, "round": 50, "note": "8 mm to 20 mm bars" },
+      { "name": "Bricks", "unit": "nos", "min": 8, "max": 10, "round": 100, "note": "9 x 4 x 3 inch, red or fly ash" },
+      { "name": "Sand", "unit": "cu ft", "min": 1.2, "max": 1.8, "round": 10, "note": "M-sand and P-sand together" },
+      { "name": "Aggregate (jalli)", "unit": "cu ft", "min": 1.35, "max": 2, "round": 10, "note": "Mostly 20 mm" }
+    ]
+  },
   "projects": [
     { "name": "Brick Tower Villa", "category": "Luxury residential villas", "location": "", "image": "villa", "alt": "Two-storey villa at dusk with an exposed brick stair tower, teak screen and lit balcony", "text": "A two-storey family home organised around an exposed brick stair tower.", "detail": ["Covered car porch under the first floor, with a separate entrance court", "Deep balcony overhang that shades the living room glass", "Teak screen for privacy on the street side", "Roof terrace with pergola"] },
     { "name": "Alternating Balcony Apartments", "category": "Modern apartments", "location": "", "image": "apartments", "alt": "Six-storey apartment building over stilt parking, with staggered balconies and brick side bays", "text": "Six floors over stilt parking, with balconies staggered for shade and privacy.", "detail": ["Stilt level kept free for parking and rainwater services", "Balconies alternate floor by floor, so each one shades the home below", "Brick end bays mark the stair and service cores"] },
