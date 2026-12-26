@@ -1,0 +1,271 @@
+// Builds every HTML page, sitemap.xml and robots.txt from site.config.json + tools/content.mjs.
+// No dependencies. Run: node tools/build.mjs
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { journey, values, services, extras, faq, guides } from './content.mjs';
+const root = new URL('../', import.meta.url);
+const c = JSON.parse(readFileSync(new URL('site.config.json', root), 'utf8'));
+const site = (process.env.SITE_URL || c.siteUrl || '').replace(/\/?$/, '/').replace(/^\/$/, '');
+const e = s => String(s ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const digits = s => String(s || '').replace(/\D/g, '');
+const wa = digits(c.whatsapp || c.phone).replace(/^0?(\d{10})$/, '91$1');
+const tel = c.phone ? '+' + digits(c.phone).replace(/^0?(\d{10})$/, '91$1') : '';
+const city = c.address.locality, name = c.companyName;
+const today = new Date().toISOString().slice(0, 10);
+const abs = p => site ? site + p : '';
+const addr = [c.address.street, c.address.locality, c.address.region, c.address.postalCode].filter(Boolean).join(', ');
+const socials = Object.entries(c.social).filter(([, v]) => v);
+const inr = n => n.toLocaleString('en-IN');
+const cap = s => ({ facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', linkedin: 'LinkedIn' }[s] || s);
+
+const pic = (img, alt, up, o = {}) => `<img src="${up}assets/images/${img}-1600.webp" srcset="${up}assets/images/${img}-800.webp 800w, ${up}assets/images/${img}-1600.webp 1600w" sizes="${o.sizes || '100vw'}" width="1600" height="${o.h || 1000}" alt="${e(alt)}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`;
+const video = (file, poster, up, label) => `<video class="loop" muted loop playsinline preload="none" poster="${up}assets/images/${poster}-1600.webp" data-src="${file}" aria-label="${e(label)}"></video>`;
+// The building film plays on its own and repeats. The finished house shows behind it if the video can't play.
+const film = up => `<img src="${up}assets/images/after.webp" width="1280" height="720" alt="A house being built from bare ground to a finished home" loading="lazy"><video class="loop" muted loop playsinline preload="none" data-src="${up}assets/videos/03-transformation.mp4" aria-hidden="true"></video>`;
+const todo = t => `<span class="todo">${t}</span>`;
+
+/* ---------- structured data ---------- */
+const business = () => {
+  const b = { '@type': 'GeneralContractor', '@id': (site || '') + '#business', name, slogan: c.tagline,
+    description: `${name} is a building construction company in ${city}, ${c.address.region}, offering house, commercial, industrial and turnkey construction with architectural and structural design.`,
+    address: { '@type': 'PostalAddress', ...(c.address.street && { streetAddress: c.address.street }), addressLocality: city, addressRegion: c.address.region, ...(c.address.postalCode && { postalCode: c.address.postalCode }), addressCountry: c.address.country },
+    areaServed: [{ '@type': 'City', name: city }, ...c.areas.map(a => ({ '@type': 'Place', name: `${a}, ${city}` }))],
+    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Construction services', itemListElement: services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: s.short, ...(site && { url: abs(`services/${s.slug}.html`) }) } })) } };
+  if (site) Object.assign(b, { url: site, logo: abs('assets/images/logo.png'), image: [abs('assets/images/og-image.jpg')] });
+  if (tel) b.telephone = tel;
+  if (c.email) b.email = c.email;
+  if (c.contactPerson && tel) b.contactPoint = { '@type': 'ContactPoint', name: c.contactPerson, telephone: tel, contactType: 'sales', areaServed: 'IN', availableLanguage: ['en', 'ta'] };
+  if (c.packages?.length) { const r = c.packages.flatMap(p => p.rate); b.priceRange = `₹${inr(Math.min(...r))}-₹${inr(Math.max(...r))} per sq ft`; }
+  if (c.mapUrl) b.hasMap = c.mapUrl;
+  if (socials.length) b.sameAs = socials.map(s => s[1]);
+  if (c.openingHours.length) b.openingHours = c.openingHours;
+  return b;
+};
+const faqLd = q => ({ '@type': 'FAQPage', mainEntity: q.map(([n, t]) => ({ '@type': 'Question', name: n, acceptedAnswer: { '@type': 'Answer', text: t } })) });
+const crumbs = (...l) => ({ '@type': 'BreadcrumbList', itemListElement: l.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(site && { item: abs(u) }) })) });
+
+/* ---------- shell ---------- */
+const nav = (up, home) => { const h = home ? '' : up + 'index.html'; return `
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav${home ? '' : ' solid'}">
+  <a class="brand" href="${home ? '#top' : up + 'index.html'}"><img src="${up}assets/icons/logo-mark.svg" width="96" height="33" alt=""><span>${e(name)}</span></a>
+  <button class="burger" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
+  <nav id="menu" aria-label="Main"><a href="${h}#journey">Process</a><a href="${h}#expertise">Services</a><a href="${h}#projects">Designs</a><a href="${h}#packages">Packages</a><a href="${h}#why">Why us</a><a class="btn small" href="${h}#contact">Start your project</a></nav>
+</header>`; };
+const footer = up => `
+<footer>
+  <div class="wrap foot">
+    <div class="foot-brand"><img src="${up}assets/images/logo.png" width="1200" height="813" alt="${e(name)}: ${e(c.tagline)}" loading="lazy"><p>Building construction company in ${e(city)}, ${e(c.address.region)}.</p></div>
+    <div><h2>Services</h2><ul>${services.map(s => `<li><a href="${up}services/${s.slug}.html">${e(s.name)}</a></li>`).join('')}</ul></div>
+    <div><h2>Guides</h2><ul>${guides.map(g => `<li><a href="${up}guides/${g.slug}.html">${e(g.title.split(':')[0])}</a></li>`).join('')}</ul></div>
+    <div><h2>Contact</h2><ul>
+      <li>${tel ? `<a href="tel:${tel}">${e(c.phone)}</a>` : todo('Phone to be added')}</li>
+      <li>${c.email ? `<a href="mailto:${e(c.email)}">${e(c.email)}</a>` : todo('Email to be added')}</li>
+      <li>${e(addr)}</li>${socials.map(([k, v]) => `<li><a href="${e(v)}" rel="me noopener">${cap(k)}</a></li>`).join('')}</ul></div>
+  </div>
+  <p class="wrap legal">© ${new Date().getFullYear()} ${e(name)}. All rights reserved.</p>
+</footer>
+<nav class="quick" aria-label="Quick contact">${tel ? `<a class="call" href="tel:${tel}" aria-label="Call ${e(c.phone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></svg></a>` : ''}${wa ? `<a class="wa" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${name}, I would like to discuss a construction project.`)}" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z"/><path d="M8.500 8.500c0 4 3 7 7 7l1-2-2.300-1.200-1 1c-1.300-.5-2-1.300-2.500-2.500l1-1L10.500 7.500z"/></svg></a>` : ''}</nav>`;
+const page = ({ file, title, desc, body, ld, home, og }) => {
+  const up = '../'.repeat(file.split('/').length - 1), url = file === 'index.html' ? '' : file;
+  const T = `${title} | ${name}`.length > 68 ? title : `${title} | ${name}`; // long titles get cut in search results
+  const html = `<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${e(T)}</title>
+<meta name="description" content="${e(desc)}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+${site ? `<link rel="canonical" href="${abs(url)}">\n<meta property="og:url" content="${abs(url)}">` : ''}
+<meta property="og:type" content="${file.startsWith('guides') ? 'article' : 'website'}">
+<meta property="og:site_name" content="${e(name)}">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="${e(T)}">
+<meta property="og:description" content="${e(desc)}">
+<meta property="og:image" content="${site ? abs('assets/images/og-image.jpg') : up + 'assets/images/og-image.jpg'}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="geo.region" content="IN-TN"><meta name="geo.placename" content="${e(city)}">
+${c.googleSiteVerification ? `<meta name="google-site-verification" content="${e(c.googleSiteVerification)}">` : ''}
+<meta name="theme-color" content="#0047AB">
+<link rel="icon" href="${up}assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${up}assets/icons/icon-180.png">
+<link rel="manifest" href="${up}site.webmanifest">
+<link rel="preload" href="${up}assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+${home ? `<link rel="preload" as="image" href="${up}assets/images/hero-1600.webp" imagesrcset="${up}assets/images/hero-800.webp 800w, ${up}assets/images/hero-1600.webp 1600w" imagesizes="100vw">` : ''}
+<link rel="stylesheet" href="${up}css/style.css">
+<link rel="stylesheet" href="${up}css/animations.css">
+<link rel="stylesheet" href="${up}css/responsive.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>
+${c.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${e(c.googleAnalyticsId)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${e(c.googleAnalyticsId)}')</script>` : ''}
+</head>
+<body id="top">${nav(up, home)}
+<main id="main">
+${body(up)}
+</main>
+${footer(up)}
+<script src="${up}js/main.js" defer></script>
+${home ? `<script src="${up}js/scroll.js" defer></script>` : ''}
+</body>
+</html>
+`.replace(/\n{2,}/g, '\n');
+  mkdirSync(new URL(file.includes('/') ? file.replace(/[^/]+$/, '') : '.', root), { recursive: true });
+  writeFileSync(new URL(file, root), html); written.push(url);
+};
+const written = [];
+const qa = (list, up) => `<div class="qa">${list.map(([q, a, link]) => `<details><summary>${e(q)}</summary><p>${e(a)}${link ? ` <a href="${up}${link}">Read the plan approval guide</a>.` : ''}</p></details>`).join('')}</div>`;
+const field = (id, label, input, wide) => `<div class="field${wide ? ' wide' : ''}"><label for="${id}">${label}</label>${input}</div>`;
+const sel = (id, opts) => `<select id="${id}" name="${id}"><option value="">Choose one</option>${opts.map(o => `<option>${e(o)}</option>`).join('')}</select>`;
+
+/* ---------- packages and estimator ---------- */
+const packages = () => { const P = c.packages, pick = Math.max(0, P.findIndex(p => p.popular));
+  return `
+<section class="packages dark" id="packages" aria-labelledby="pk-h" data-pick="${pick}">
+  <div class="wrap"><h2 id="pk-h">Clear rates, named materials.</h2><p class="intro">Choose a package, enter your built-up area and see a starting figure. Material brands are listed so you can compare fairly.</p>
+  <form class="est" novalidate><fieldset><legend>Package</legend>${P.map((p, i) => `<label><input type="radio" name="pkg" value="${i}"${i === pick ? ' checked' : ''}><span>${e(p.name)}</span></label>`).join('')}</fieldset>
+    <div class="area"><label for="area">Built-up area in sq ft</label><input id="area" type="number" inputmode="numeric" min="100" max="50000" step="50" value="1200"></div>
+    <output for="area" aria-live="polite"><b></b><span></span></output><a class="btn" href="#contact">Get a detailed quote</a></form>
+  <div class="plans">${P.map((p, i) => `<article class="plan p${i}${p.popular ? ' top' : ''}">${p.popular ? '<span class="ribbon">Most Popular</span>' : ''}<h3>${e(p.name)}</h3><p class="rate">Rs. ${p.rate.join(' - ')} <span>/ Sq.Ft</span></p><ul><li>Min Area: ${p.minArea} Sq.Ft</li>${p.items.map(t => `<li>${e(t)}</li>`).join('')}</ul><a class="btn" href="#contact" data-plan="${i}" aria-label="Book now: ${e(p.name)}">Book Now</a></article>`).join('')}</div>
+  <p class="note">Starting figures for budgeting, not a quotation. Ask us what falls outside the rate for your plot, such as compound wall, sump and approval fees.</p></div>
+  <script type="application/json" class="pk-data">${JSON.stringify(P.map(p => ({ n: p.name, r: p.rate, m: p.minArea })))}</script>
+</section>
+`; };
+
+/* ---------- material brand strip ---------- */
+// Shows the official logo when a file named after the brand is in assets/brands (tata-tiscon.png), otherwise the name with an icon.
+const brandSlug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const brandFiles = existsSync(new URL('assets/brands/', root)) ? readdirSync(new URL('assets/brands/', root)) : [];
+const brandLogo = b => { if (b.logo && brandFiles.includes(b.logo)) return b.logo;
+  const find = clean => brandFiles.find(f => /\.(svg|png|webp|jpe?g)$/i.test(f) && clean(brandSlug(f.replace(/\.[^.]+$/, ''))) === brandSlug(b.name));
+  return find(s => s) || find(s => s.replace(/-logo$/, '')); };
+const brandIcon = { Wires: 'M13 3L6 13.500h5L10.500 21 18 10h-5.500z', Steel: 'M4 7h16M4 12h16M4 17h16M7 5v4M12 5v4M17 5v4M7 15v4M12 15v4M17 15v4', Cement: 'M7 4h10l1.500 3v13H5.500V7zM5.500 7h13M9 12h6M9 15.500h6', Electrical: 'M13 3L6 13.500h5L10.500 21 18 10h-5.500z', Pipes: 'M3 8h9a5 5 0 0 1 5 5v7M3 14h7a1 1 0 0 1 1 1v5M3 6v10M9 20h10' };
+const strip = up => { const list = c.brands.items.filter(b => !c.brands.onlyWithLogo || brandLogo(b)).map(b => { const has = brandLogo(b);
+    return `<li class="m-${brandSlug(b.type)}">${has ? `<img src="${up}assets/brands/${e(encodeURIComponent(has))}" alt="${e(b.name)}" height="60" decoding="async">` : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${brandIcon[b.type] || brandIcon.Pipes}"/></svg><b>${e(b.name)}</b>`}<span>${e(b.type)}</span></li>`; }).join('');
+  return `
+<section class="brands" aria-labelledby="br-h"><h2 id="br-h">${e(c.brands.title)}</h2>
+  <div class="belt"><ul>${list}</ul><ul aria-hidden="true">${list.replace(/alt="[^"]*"/g, 'alt=""')}</ul></div>
+</section>
+`; };
+
+/* ---------- offer pop-up ---------- */
+const offer = up => { const o = c.popup, low = c.packages.reduce((a, b) => Math.min(...b.rate) < Math.min(...a.rate) ? b : a), price = +String(o.startingPrice).replace(/\D/g, '') || Math.min(...low.rate);
+  return `
+<dialog class="offer" data-delay="${Number.isFinite(+o.delaySeconds) ? +o.delaySeconds : 2}" data-repeat="${+o.repeatMinutes || 0}" data-once="${!!o.oncePerVisit}" data-again="${e(o.repeatHeadline)}" aria-labelledby="of-h"><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <div class="o-pic"><img src="${up}assets/images/residential-800.webp" srcset="${up}assets/images/residential-800.webp 800w, ${up}assets/images/residential-1600.webp 1600w" sizes="(min-width:621px) 760px, 100vw" width="800" height="500" alt="White two-storey villa with a brick stair tower"><p class="badge"><span>Starts from</span><b>₹${inr(price)}*</b><span>per sq ft</span></p><p class="o-tag">${e(c.tagline)}<small>${e(c.contactPerson)}</small></p></div>
+  <div class="o-main"><h2 id="of-h" tabindex="-1">${e(o.headline)}</h2><p class="o-text">${e(o.text)}</p>
+    <ul>${o.points.map(s => `<li>${e(s)}</li>`).join('')}</ul>
+    <form class="o-form" novalidate><div><label for="of-name">Your name</label><input id="of-name" name="name" autocomplete="name"></div><div><label for="of-phone">Phone number</label><input id="of-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div>
+      <button class="btn" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.5 8.5c0 4 3 7 7 7l1-2-2.3-1.2-1 1c-1.3-.5-2-1.300-2.500-2.500l1-1L10.500 7.500z"/></svg> Get my free quote</button><p class="o-status" role="status"></p></form>
+    ${tel ? `<a class="btn ghost call-now" href="tel:${tel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></svg> Call ${e(c.phone)}</a>` : ''}
+    <small>*${o.startingPrice ? 'Conditions apply. Call us for details.' : `${e(low.name)} package, from ${inr(low.minArea)} sq ft.`}</small></div>
+</dialog>`; };
+
+/* ---------- home ---------- */
+page({ file: 'index.html', home: true, title: `Construction Company in ${city}`,
+  desc: `${name} builds houses, commercial and industrial buildings in ${city}. Architectural design, structural engineering and turnkey construction under one team.`,
+  ld: [business(), { '@type': 'WebSite', name, ...(site && { url: site }), inLanguage: 'en-IN' }, faqLd(faq)],
+  body: up => `
+<section class="hero" aria-labelledby="h1">
+  <div class="media">${pic('hero', 'Brick house under construction with scaffolding and a tower crane at golden hour, Western Ghats behind', up, { eager: 1, h: 900 })}${video(up + 'assets/videos/01-construction-site.mp4', 'hero', up, 'House under construction at golden hour')}</div>
+  <div class="wrap hero-text">
+    <p class="kicker">BUILDING TOMORROW</p>
+    <h1 id="h1"><span class="line"><span>We Build More</span></span> <span class="line"><span>Than Structures.</span></span> <span class="line"><span>We Build Legacies.</span></span></h1>
+    <p class="lede">From architectural vision to structural excellence, we transform ideas into exceptional spaces built for generations.</p>
+    <div class="cta"><a class="btn" href="#projects">Explore Our Designs</a><a class="btn ghost" href="#contact">Start Your Project</a></div>
+  </div>
+  <div class="wrap hero-foot"><p>${e(c.tagline)} in ${e(city)}</p></div>
+</section>
+${c.brands?.items?.length ? strip(up) : ''}
+<section class="journey light" id="journey" aria-labelledby="j-h">
+  <div class="wrap j-grid">
+    <div class="j-left"><h2 id="j-h">Every Great Structure Begins With a Vision.</h2><p class="intro">Six stages take you from an empty plot to a front door key. You approve each one before the next begins.</p>
+      <div class="film" data-film>${film(up)}</div></div>
+    <ol class="j-steps">${journey.map((s, i) => `<li data-a="${s.a}"><span class="num">${i + 1}</span><div><h3>${e(s.t)}</h3><p>${e(s.d)}</p></div></li>`).join('')}</ol>
+  </div>
+</section>
+
+<section class="expertise dark" id="expertise" aria-labelledby="e-h">
+  <div class="wrap"><h2 id="e-h">Engineering Excellence. Exceptional Execution.</h2><p class="intro">Take one service or the whole job. The same team of designers, engineers and site supervisors stands behind each.</p>
+  <div class="services">${services.map(s => `<article><a href="${up}services/${s.slug}.html"><div class="frame">${pic(s.img, s.alt, up, { sizes: '(min-width:900px) 55vw, 100vw' })}</div><h3>${e(s.name)}</h3><p>${e(s.short)}</p><span class="more">Explore service</span></a></article>`).join('')}</div>
+  <h3 class="x-h">Also handled by our team</h3><ul class="extras">${extras.map(([t, d]) => `<li><b>${e(t)}</b><span>${e(d)}</span></li>`).join('')}</ul></div>
+</section>
+
+<section class="projects light" id="projects" aria-labelledby="p-h">
+  <div class="wrap p-head"><div><h2 id="p-h">Structures That Speak for Themselves.</h2><p class="intro">Design ideas for homes, apartments, offices, factories and shops. Pick one you like and we will plan it for your plot and budget.</p></div>
+</div>
+  <div class="rail" tabindex="0" role="region" aria-label="Building designs">${c.projects.map((p, i) => `<article><div class="frame">${pic(p.image, p.alt, up, { sizes: '(min-width:900px) 60vw, 86vw' })}</div><div class="p-text"><div><h3>${e(p.name)}</h3><p class="meta">${[p.category, p.location].filter(Boolean).map(e).join('<br>')}</p></div><div><p>${e(p.text)}</p><button type="button" class="more" data-project="${i}" aria-haspopup="dialog">View design</button></div></div></article>`).join('')}</div>
+  ${c.projects.map((p, i) => `<dialog id="project-${i}" aria-labelledby="pd-${i}"><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>${pic(p.image, p.alt, up)}<div class="d-text"><h3 id="pd-${i}">${e(p.name)}</h3><p class="meta">${[p.category, p.location].filter(Boolean).map(e).join('<br>')}</p><ul>${p.detail.map(d => `<li>${e(d)}</li>`).join('')}</ul><a class="btn" href="#contact" data-close>Plan a building like this</a></div></dialog>`).join('')}
+</section>
+
+<section class="transform" id="transformation" aria-labelledby="t-h" data-film>
+  ${film(up)}<div class="t-shade"></div>
+  <div class="wrap t-title"><h2 id="t-h">From Ground to Greatness.</h2><p>Every foundation represents a commitment. Every structure reflects precision, planning, and engineering excellence.</p></div>
+  <div class="level" aria-hidden="true"><div class="level-rail"><i></i></div><p><b>+0.00 m</b><span>Ground</span></p></div>
+</section>
+<section class="compare dark" aria-labelledby="c-h"><div class="wrap"><h2 id="c-h">Same view, two moments.</h2><p class="intro">Drag the handle to move between brickwork and handover.</p>
+  <div class="ba" style="--x:50%"><img src="${up}assets/images/after.webp" width="1280" height="720" alt="The finished house with garden, driveway and palms" loading="lazy"><img class="before" src="${up}assets/images/before.webp" width="1280" height="720" alt="The same house as bare brickwork inside scaffolding" loading="lazy"><span class="tag l">Before</span><span class="tag r">After</span><i class="handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i><input type="range" min="0" max="100" value="50" aria-label="Compare before and after"></div></div>
+</section>
+
+<section class="why light" id="why" aria-labelledby="w-h">
+  <div class="wrap why-grid"><div class="why-left"><h2 id="w-h">Built on Trust. Driven by Excellence.</h2><figure>${pic('structural', 'Two workers in helmets and reflective vests on a reinforced concrete slab', up, { sizes: '(min-width:900px) 40vw, 100vw' })}<video class="loop" muted loop playsinline preload="none" data-src="https://videos.pexels.com/video-files/38588318/16389223_1280_720_25fps.mp4" aria-hidden="true"></video></figure></div>
+  <ul>${values.map(([t, d, i]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg><h3>${t}</h3><p>${e(d)}</p></li>`).join('')}</ul></div>
+</section>
+
+${c.packages?.length ? packages() : ''}
+<section class="questions" id="questions" aria-labelledby="q-h">
+  <div class="wrap q-grid"><div><h2 id="q-h">Building in ${e(city)}: common questions</h2>
+    <h3>Areas we serve</h3><p class="areas">${c.areas.map(e).join(', ')} and nearby.</p>
+    <h3>Free guides</h3><ul class="g-links">${guides.map(g => `<li><a href="${up}guides/${g.slug}.html">${e(g.title)}</a></li>`).join('')}</ul></div>
+  ${qa(faq, up)}</div>
+</section>
+
+<section class="reveal-s" aria-labelledby="r-h">
+  <div class="media">${pic('reveal', 'Completed white and brick villa with lawn, driveway and two palms at golden hour', up, { h: 900 })}${video(up + 'assets/videos/04-completed-reveal.mp4', 'reveal', up, 'Camera moving around the completed villa')}</div>
+  <div class="wrap"><h2 id="r-h">Your Vision. Our Engineering. One Extraordinary Result.</h2><p class="lede">Let’s create spaces that inspire, perform, and stand the test of time.</p><a class="btn" href="#contact">Start Your Construction Journey</a></div>
+</section>
+
+<section class="contact dark" id="contact" aria-labelledby="k-h">
+  <div class="wrap k-grid"><div><h2 id="k-h">Let’s Build Something Extraordinary.</h2><p class="intro">Tell us about your plot and plans. Your message opens in ${wa || !c.email ? 'WhatsApp' : 'your email app'}, ready to send.</p>
+    <dl>${c.contactPerson ? `<div><dt>Contact</dt><dd>${e(c.contactPerson)}</dd></div>` : ''}<div><dt>Phone</dt><dd>${tel ? `<a href="tel:${tel}">${e(c.phone)}</a>` : todo('Phone number to be added')}</dd></div>
+    <div><dt>WhatsApp</dt><dd>${wa ? `<a href="https://wa.me/${wa}" rel="noopener">Chat with us</a>` : todo('WhatsApp number to be added')}</dd></div>
+    <div><dt>Email</dt><dd>${c.email ? `<a href="mailto:${e(c.email)}">${e(c.email)}</a>` : todo('Email address to be added')}</dd></div>
+    <div><dt>Office</dt><dd>${c.address.street ? e(addr) : `${todo('Street address to be added')}<br>${e(addr)}`}${c.mapUrl ? `<br><a href="${e(c.mapUrl)}" rel="noopener">Get directions</a>` : ''}</dd></div>
+    <div><dt>Follow us</dt><dd>${socials.length ? socials.map(([k, v]) => `<a href="${e(v)}" rel="me noopener">${cap(k)}</a>`).join(', ') : todo('Social media links to be added')}</dd></div></dl></div>
+  <form id="enquiry" data-wa="${wa}" data-email="${e(c.email)}" data-company="${e(name)}" novalidate>
+    ${field('name', 'Name', '<input id="name" name="name" autocomplete="name" required>')}
+    ${field('phone', 'Phone', '<input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required>')}
+    ${field('email', 'Email <small>(optional)</small>', '<input id="email" name="email" type="email" autocomplete="email">')}
+    ${field('type', 'Project type', sel('type', [...services.map(s => s.name), 'Renovation or extension', 'Not sure yet']))}
+    ${field('location', 'Project location', '<input id="location" name="location" placeholder="Area or village">')}
+    ${field('budget', 'Estimated budget', sel('budget', ['Below ₹25 lakh', '₹25 to 50 lakh', '₹50 lakh to ₹1 crore', '₹1 to 3 crore', 'Above ₹3 crore', 'Not decided']))}
+    ${field('details', 'Project description', '<textarea id="details" name="details" rows="4" placeholder="Plot size, number of floors, when you want to start"></textarea>', 1)}
+    <div class="field wide"><button class="btn" type="submit">${wa || !c.email ? 'Send on WhatsApp' : 'Send by email'}</button><p class="status" role="status"></p></div>
+  </form></div>
+</section>${c.popup?.enabled && c.packages?.length ? offer(up) : ''}` });
+
+/* ---------- service pages ---------- */
+for (const s of services) page({ file: `services/${s.slug}.html`, title: s.title, desc: s.desc,
+  ld: [business(), { '@type': 'Service', name: s.title, serviceType: s.name, description: s.desc, provider: { '@id': (site || '') + '#business' }, areaServed: { '@type': 'City', name: city } }, faqLd(s.faq), crumbs(['Home', ''], [s.name, `services/${s.slug}.html`])],
+  body: up => `
+<section class="p-hero dark"><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="${up}index.html">Home</a> / <a href="${up}index.html#expertise">Services</a> / <span aria-current="page">${e(s.name)}</span></nav><h1>${e(s.title)}</h1><p class="intro">${e(s.intro)}</p><a class="btn" href="${up}index.html#contact">Start your project</a></div><div class="p-img">${pic(s.img, s.alt, up, { eager: 1 })}</div></section>
+<section class="light body"><div class="wrap two"><div><h2>What we take care of</h2><ul class="ticks">${s.inc.map(i => `<li>${e(i)}</li>`).join('')}</ul></div><div><h2>How we approach it</h2><p>${e(s.how)}</p></div></div></section>
+<section class="body plain"><div class="wrap two"><h2>Questions we hear often</h2>${qa(s.faq, up)}</div></section>
+<section class="light body others"><div class="wrap"><h2>Other services</h2><ul>${services.filter(o => o !== s).map(o => `<li><a href="${o.slug}.html">${e(o.name)}</a><span>${e(o.short)}</span></li>`).join('')}</ul></div></section>` });
+
+/* ---------- guides ---------- */
+const block = ([k, v]) => k === 'h' ? `<h2>${e(v)}</h2>` : k === 'p' ? `<p>${e(v)}</p>` : k === 'ul' ? `<ul class="ticks">${v.map(i => `<li>${e(i)}</li>`).join('')}</ul>` : `<h2>Official links</h2><ul class="g-links">${v.map(([t, u]) => `<li><a href="${e(u)}" rel="noopener">${e(t)}</a></li>`).join('')}</ul>`;
+for (const g of guides) page({ file: `guides/${g.slug}.html`, title: g.title, desc: g.desc,
+  ld: [business(), { '@type': 'Article', headline: g.title, description: g.desc, dateModified: today, author: { '@type': 'Organization', name }, publisher: { '@id': (site || '') + '#business' } }, crumbs(['Home', ''], [g.title, `guides/${g.slug}.html`])],
+  body: up => `<article class="guide light"><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="${up}index.html">Home</a> / <span aria-current="page">Guide</span></nav><h1>${e(g.title)}</h1><p class="intro">${e(g.lead)}</p>${g.body.map(block).join('')}<p><a class="btn" href="${up}index.html#contact">Talk to us about your plot</a></p></div></article>` });
+
+/* ---------- 404, sitemap, robots, manifest ---------- */
+page({ file: '404.html', title: 'Page not found', desc: 'This page does not exist.', ld: [business()], body: () => `<section class="p-hero dark nf"><div class="wrap"><h1>This page isn’t on the drawing.</h1><p class="intro">The address may have changed. Start again from the home page.</p><a class="btn" href="${site || './'}">Go to the home page</a></div></section>` });
+if (site) { const f = new URL('404.html', root); writeFileSync(f, readFileSync(f, 'utf8').replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<base href="${site}">`).replace('index, follow, max-image-preview:large', 'noindex')); }
+const pages = written.filter(p => p !== '404.html');
+if (site) writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `  <url><loc>${abs(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+else if (existsSync(new URL('sitemap.xml', root))) rmSync(new URL('sitemap.xml', root));
+writeFileSync(new URL('robots.txt', root), `User-agent: *\nAllow: /\n${site ? `\nSitemap: ${abs('sitemap.xml')}\n` : ''}`);
+writeFileSync(new URL('site.webmanifest', root), JSON.stringify({ name, short_name: 'LPK', start_url: './', display: 'browser', background_color: '#ffffff', theme_color: '#0047AB', icons: [192, 512].map(s => ({ src: `assets/icons/icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png' })) }, null, 2));
+const missing = [!tel && 'phone', !wa && 'whatsapp', !c.email && 'email', !c.address.street && 'address.street'].filter(Boolean);
+console.log(`Built ${written.length} pages${site ? ' for ' + site : ' (no siteUrl: canonical links and sitemap skipped)'}.${missing.length ? ' Still empty in site.config.json: ' + missing.join(', ') : ''}`);
