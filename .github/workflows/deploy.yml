@@ -25,6 +25,7 @@ jobs:
           CUSTOM=$(node -p "JSON.parse(require('fs').readFileSync('site.config.json','utf8')).siteUrl || ''")
           SITE_URL="${CUSTOM:-${{ steps.pages.outputs.base_url }}}" node tools/build.mjs
           mkdir -p _site
+          cp *.html _site/
           cp -r index.html 404.html robots.txt sitemap.xml site.webmanifest assets css js services guides _site/
       - uses: actions/upload-pages-artifact@v5
         with:
