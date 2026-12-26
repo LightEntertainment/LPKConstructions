@@ -65,3 +65,4 @@
 @media (max-width:900px){.calc-grid{grid-template-columns:1fr}.calc-out{position:static}}
 @media (max-width:480px){.r-head,.rooms li{grid-template-columns:minmax(0,1fr) 4.3rem 4.3rem 44px;gap:.35rem}.pair{grid-template-columns:1fr}.calc-out th small{max-width:22ch}}
 @media (prefers-reduced-motion:reduce){.open #menu>*{animation:none}}
+@media (max-width:899px){.d-list article{grid-template-columns:1fr}.d-list article:nth-child(even) img{order:0}.calc-link a{display:block}.calc-link a+a{margin:.8rem 0 0}}
