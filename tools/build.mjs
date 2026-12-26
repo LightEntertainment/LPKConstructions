@@ -44,19 +44,29 @@ const faqLd = q => ({ '@type': 'FAQPage', mainEntity: q.map(([n, t]) => ({ '@typ
 const crumbs = (...l) => ({ '@type': 'BreadcrumbList', itemListElement: l.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, ...(site && { item: abs(u) }) })) });
 
 /* ---------- shell ---------- */
+// Label, line shown in the phone menu, link, icon, phone menu only
+const menuItems = [
+  ['Process', 'How we build, step by step', '#journey', 'M4 20h4v-5h4v-5h4V5h4'],
+  ['Services', 'Homes, offices and factories', '#expertise', 'M3 21h18M5 21V8l7-5 7 5v13M10 21v-6h4v6'],
+  ['Designs', 'Ideas for your building', '#projects', 'M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M15.500 8.500h.01'],
+  ['Packages', 'Clear rates per sq ft', '#packages', 'M7 5h10M7 9h10M7 5c7 0 7 8 0 8l7 7'],
+  ['Calculator', 'Cement, steel and brick count', 'guides/construction-material-calculator.html', 'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01'],
+  ['Why us', 'What you can expect from us', '#why', 'M12 3l7 3v6c0 5-3 7.500-7 9-4-1.500-7-4-7-9V6zM9 12l2 2 4-4'],
+  ['Guides', 'Answers before you build', '#guides', 'M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14', 1]];
 const nav = (up, home) => { const h = home ? '' : up + 'index.html'; return `
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav${home ? '' : ' solid'}">
   <a class="brand" href="${home ? '#top' : up + 'index.html'}"><img src="${up}assets/icons/logo-mark.svg" width="96" height="33" alt=""><span>${e(name)}</span></a>
   <button class="burger" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
-  <nav id="menu" aria-label="Main"><a href="${h}#journey">Process</a><a href="${h}#expertise">Services</a><a href="${h}#projects">Designs</a><a href="${h}#packages">Packages</a><a href="${h}#why">Why us</a><a class="btn small" href="${h}#contact">Start your project</a></nav>
+  <nav id="menu" aria-label="Main">${menuItems.map(([t, d, to, i, only]) => `<a${only ? ' class="m-only"' : ''} href="${to.startsWith('#') ? h + to : up + to}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg><span>${t}<small>${d}</small></span></a>`).join('')}<a class="btn small" href="${h}#contact">Start your project</a>
+    <div class="m-foot m-only"><p>${e(c.tagline)}</p>${tel ? `<a href="tel:${tel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></svg>Call</a>` : ''}${wa ? `<a class="wa" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${name}, I would like to discuss a construction project.`)}" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z"/><path d="M8.500 8.500c0 4 3 7 7 7l1-2-2.300-1.200-1 1c-1.300-.5-2-1.300-2.500-2.500l1-1L10.500 7.500z"/></svg>WhatsApp</a>` : ''}</div></nav>
 </header>`; };
 const footer = up => `
 <footer>
   <div class="wrap foot">
     <div class="foot-brand"><img src="${up}assets/images/logo.png" width="1200" height="813" alt="${e(name)}: ${e(c.tagline)}" loading="lazy"><p>Building construction company in ${e(city)}, ${e(c.address.region)}.</p></div>
     <div><h2>Services</h2><ul>${services.map(s => `<li><a href="${up}services/${s.slug}.html">${e(s.name)}</a></li>`).join('')}</ul></div>
-    <div><h2>Guides</h2><ul>${guides.map(g => `<li><a href="${up}guides/${g.slug}.html">${e(g.title.split(':')[0])}</a></li>`).join('')}</ul></div>
+    <div><h2>Guides</h2><ul><li><a href="${up}${calcUrl}">Construction material calculator</a></li>${guides.map(g => `<li><a href="${up}guides/${g.slug}.html">${e(g.title.split(':')[0])}</a></li>`).join('')}</ul></div>
     <div><h2>Contact</h2><ul>
       <li>${tel ? `<a href="tel:${tel}">${e(c.phone)}</a>` : todo('Phone to be added')}</li>
       <li>${c.email ? `<a href="mailto:${e(c.email)}">${e(c.email)}</a>` : todo('Email to be added')}</li>
@@ -65,7 +75,8 @@ const footer = up => `
   <p class="wrap legal">© ${new Date().getFullYear()} ${e(name)}. All rights reserved.</p>
 </footer>
 <nav class="quick" aria-label="Quick contact">${tel ? `<a class="call" href="tel:${tel}" aria-label="Call ${e(c.phone)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></svg></a>` : ''}${wa ? `<a class="wa" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${name}, I would like to discuss a construction project.`)}" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3z"/><path d="M8.500 8.500c0 4 3 7 7 7l1-2-2.300-1.200-1 1c-1.300-.5-2-1.300-2.500-2.500l1-1L10.500 7.500z"/></svg></a>` : ''}</nav>`;
-const page = ({ file, title, desc, body, ld, home, og }) => {
+const calcUrl = 'guides/construction-material-calculator.html';
+const page = ({ file, title, desc, body, ld, home, script }) => {
   const up = '../'.repeat(file.split('/').length - 1), url = file === 'index.html' ? '' : file;
   const T = `${title} | ${name}`.length > 68 ? title : `${title} | ${name}`; // long titles get cut in search results
   const html = `<!DOCTYPE html>
@@ -77,7 +88,7 @@ const page = ({ file, title, desc, body, ld, home, og }) => {
 <meta name="description" content="${e(desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 ${site ? `<link rel="canonical" href="${abs(url)}">\n<meta property="og:url" content="${abs(url)}">` : ''}
-<meta property="og:type" content="${file.startsWith('guides') ? 'article' : 'website'}">
+<meta property="og:type" content="${file.startsWith('guides') && file !== calcUrl ? 'article' : 'website'}">
 <meta property="og:site_name" content="${e(name)}">
 <meta property="og:locale" content="en_IN">
 <meta property="og:title" content="${e(T)}">
@@ -105,7 +116,9 @@ ${c.googleAnalyticsId ? `<script async src="https://www.googletagmanager.com/gta
 ${body(up)}
 </main>
 ${footer(up)}
+${c.popup?.enabled && c.packages?.length && file !== '404.html' ? offer(up, file.startsWith('guides/') ? c.popup.guideDelaySeconds : c.popup.delaySeconds) : ''}
 <script src="${up}js/main.js" defer></script>
+${script ? `<script src="${up}js/${script}" defer></script>` : ''}
 ${home ? `<script src="${up}js/scroll.js" defer></script>` : ''}
 </body>
 </html>
@@ -119,7 +132,7 @@ const field = (id, label, input, wide) => `<div class="field${wide ? ' wide' : '
 const sel = (id, opts) => `<select id="${id}" name="${id}"><option value="">Choose one</option>${opts.map(o => `<option>${e(o)}</option>`).join('')}</select>`;
 
 /* ---------- packages and estimator ---------- */
-const packages = () => { const P = c.packages, pick = Math.max(0, P.findIndex(p => p.popular));
+const packages = up => { const P = c.packages, pick = Math.max(0, P.findIndex(p => p.popular));
   return `
 <section class="packages dark" id="packages" aria-labelledby="pk-h" data-pick="${pick}">
   <div class="wrap"><h2 id="pk-h">Clear rates, named materials.</h2><p class="intro">Choose a package, enter your built-up area and see a starting figure. Material brands are listed so you can compare fairly.</p>
@@ -127,7 +140,7 @@ const packages = () => { const P = c.packages, pick = Math.max(0, P.findIndex(p 
     <div class="area"><label for="area">Built-up area in sq ft</label><input id="area" type="number" inputmode="numeric" min="100" max="50000" step="50" value="1200"></div>
     <output for="area" aria-live="polite"><b></b><span></span></output><a class="btn" href="#contact">Get a detailed quote</a></form>
   <div class="plans">${P.map((p, i) => `<article class="plan p${i}${p.popular ? ' top' : ''}">${p.popular ? '<span class="ribbon">Most Popular</span>' : ''}<h3>${e(p.name)}</h3><p class="rate">Rs. ${p.rate.join(' - ')} <span>/ Sq.Ft</span></p><ul><li>Min Area: ${p.minArea} Sq.Ft</li>${p.items.map(t => `<li>${e(t)}</li>`).join('')}</ul><a class="btn" href="#contact" data-plan="${i}" aria-label="Book now: ${e(p.name)}">Book Now</a></article>`).join('')}</div>
-  <p class="note">Starting figures for budgeting, not a quotation. Ask us what falls outside the rate for your plot, such as compound wall, sump and approval fees.</p></div>
+  <p class="calc-link"><a href="${up}${calcUrl}">Work out the cement, steel, bricks and sand for your house</a></p><p class="note">Starting figures for budgeting, not a quotation. Ask us what falls outside the rate for your plot, such as compound wall, sump and approval fees.</p></div>
   <script type="application/json" class="pk-data">${JSON.stringify(P.map(p => ({ n: p.name, r: p.rate, m: p.minArea })))}</script>
 </section>
 `; };
@@ -149,9 +162,9 @@ const strip = up => { const list = c.brands.items.filter(b => !c.brands.onlyWith
 `; };
 
 /* ---------- offer pop-up ---------- */
-const offer = up => { const o = c.popup, low = c.packages.reduce((a, b) => Math.min(...b.rate) < Math.min(...a.rate) ? b : a), price = +String(o.startingPrice).replace(/\D/g, '') || Math.min(...low.rate);
+const offer = (up, delay) => { const o = c.popup, low = c.packages.reduce((a, b) => Math.min(...b.rate) < Math.min(...a.rate) ? b : a), price = +String(o.startingPrice).replace(/\D/g, '') || Math.min(...low.rate);
   return `
-<dialog class="offer" data-delay="${Number.isFinite(+o.delaySeconds) ? +o.delaySeconds : 2}" data-repeat="${+o.repeatMinutes || 0}" data-once="${!!o.oncePerVisit}" data-again="${e(o.repeatHeadline)}" aria-labelledby="of-h"><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+<dialog class="offer" data-wa="${wa}" data-company="${e(name)}" data-delay="${Number.isFinite(+delay) ? +delay : 2}" data-repeat="${+o.repeatMinutes || 0}" data-once="${!!o.oncePerVisit}" data-again="${e(o.repeatHeadline)}" aria-labelledby="of-h"><button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <div class="o-pic"><img src="${up}assets/images/residential-800.webp" srcset="${up}assets/images/residential-800.webp 800w, ${up}assets/images/residential-1600.webp 1600w" sizes="(min-width:621px) 760px, 100vw" width="800" height="500" alt="White two-storey villa with a brick stair tower"><p class="badge"><span>Starts from</span><b>₹${inr(price)}*</b><span>per sq ft</span></p><p class="o-tag">${e(c.tagline)}<small>${e(c.contactPerson)}</small></p></div>
   <div class="o-main"><h2 id="of-h" tabindex="-1">${e(o.headline)}</h2><p class="o-text">${e(o.text)}</p>
     <ul>${o.points.map(s => `<li>${e(s)}</li>`).join('')}</ul>
@@ -212,11 +225,11 @@ ${c.brands?.items?.length ? strip(up) : ''}
   <ul>${values.map(([t, d, i]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i}"/></svg><h3>${t}</h3><p>${e(d)}</p></li>`).join('')}</ul></div>
 </section>
 
-${c.packages?.length ? packages() : ''}
+${c.packages?.length ? packages(up) : ''}
 <section class="questions" id="questions" aria-labelledby="q-h">
   <div class="wrap q-grid"><div><h2 id="q-h">Building in ${e(city)}: common questions</h2>
     <h3>Areas we serve</h3><p class="areas">${c.areas.map(e).join(', ')} and nearby.</p>
-    <h3>Free guides</h3><ul class="g-links">${guides.map(g => `<li><a href="${up}guides/${g.slug}.html">${e(g.title)}</a></li>`).join('')}</ul></div>
+    <h3 id="guides">Free guides</h3><ul class="g-links"><li><a href="${up}${calcUrl}">Construction material calculator</a></li>${guides.map(g => `<li><a href="${up}guides/${g.slug}.html">${e(g.title)}</a></li>`).join('')}</ul></div>
   ${qa(faq, up)}</div>
 </section>
 
@@ -242,7 +255,7 @@ ${c.packages?.length ? packages() : ''}
     ${field('details', 'Project description', '<textarea id="details" name="details" rows="4" placeholder="Plot size, number of floors, when you want to start"></textarea>', 1)}
     <div class="field wide"><button class="btn" type="submit">${wa || !c.email ? 'Send on WhatsApp' : 'Send by email'}</button><p class="status" role="status"></p></div>
   </form></div>
-</section>${c.popup?.enabled && c.packages?.length ? offer(up) : ''}` });
+</section>` });
 
 /* ---------- service pages ---------- */
 for (const s of services) page({ file: `services/${s.slug}.html`, title: s.title, desc: s.desc,
@@ -254,10 +267,56 @@ for (const s of services) page({ file: `services/${s.slug}.html`, title: s.title
 <section class="light body others"><div class="wrap"><h2>Other services</h2><ul>${services.filter(o => o !== s).map(o => `<li><a href="${o.slug}.html">${e(o.name)}</a><span>${e(o.short)}</span></li>`).join('')}</ul></div></section>` });
 
 /* ---------- guides ---------- */
-const block = ([k, v]) => k === 'h' ? `<h2>${e(v)}</h2>` : k === 'p' ? `<p>${e(v)}</p>` : k === 'ul' ? `<ul class="ticks">${v.map(i => `<li>${e(i)}</li>`).join('')}</ul>` : `<h2>Official links</h2><ul class="g-links">${v.map(([t, u]) => `<li><a href="${e(u)}" rel="noopener">${e(t)}</a></li>`).join('')}</ul>`;
-for (const g of guides) page({ file: `guides/${g.slug}.html`, title: g.title, desc: g.desc,
-  ld: [business(), { '@type': 'Article', headline: g.title, description: g.desc, dateModified: today, author: { '@type': 'Organization', name }, publisher: { '@id': (site || '') + '#business' } }, crumbs(['Home', ''], [g.title, `guides/${g.slug}.html`])],
-  body: up => `<article class="guide light"><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="${up}index.html">Home</a> / <span aria-current="page">Guide</span></nav><h1>${e(g.title)}</h1><p class="intro">${e(g.lead)}</p>${g.body.map(block).join('')}<p><a class="btn" href="${up}index.html#contact">Talk to us about your plot</a></p></div></article>` });
+const table = v => `<div class="t-scroll" tabindex="0" role="region" aria-label="Table"><table class="sizes"><thead><tr>${v[0].map(h => h ? `<th scope="col">${e(h)}</th>` : '<td></td>').join('')}</tr></thead><tbody>${v.slice(1).map(r => `<tr>${r.map((x, i) => i ? `<td>${e(x)}</td>` : `<th scope="row">${e(x)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const lakh = v => `₹${(v / 1e5).toFixed(2).replace(/\.?0+$/, '')} lakh`;
+const costs = () => table([['Built-up area', ...c.packages.map(p => p.name)], ['Rate per sq ft', ...c.packages.map(p => '₹' + p.rate.map(inr).join(' to ₹'))], ...[1000, 1200, 1500, 2000, 2500].map(a => [`${inr(a)} sq ft`, ...c.packages.map(p => a < p.minArea ? `From ${inr(p.minArea)} sq ft` : p.rate.map(r => lakh(r * a)).join(' to '))])]);
+const block = ([k, v], up) => ({ h: () => `<h2>${e(v)}</h2>`, p: () => `<p>${e(v)}</p>`, ul: () => `<ul class="ticks">${v.map(i => `<li>${e(i)}</li>`).join('')}</ul>`, table: () => table(v), costs, link: () => `<p><a href="${up}${v[1]}">${e(v[0])}</a></p>`,
+  links: () => `<h2>Official links</h2><ul class="g-links">${v.map(([t, u]) => `<li><a href="${e(u)}" rel="noopener">${e(t)}</a></li>`).join('')}</ul>` })[k]();
+const low = Math.min(...c.packages.flatMap(p => p.rate)), high = Math.max(...c.packages.flatMap(p => p.rate));
+for (const g of guides) { const answer = g.answer || (g.slug.startsWith('house-construction-cost') && `Our rates run from ₹${inr(low)} to ₹${inr(high)} per sq ft. A 1,200 sq ft house costs about ${lakh(low * 1200)} to ${lakh(high * 1200)}, depending on the package.`);
+  page({ file: `guides/${g.slug}.html`, title: g.title, desc: g.desc,
+  ld: [business(), { '@type': 'Article', headline: g.title, description: g.desc, dateModified: today, author: { '@type': 'Organization', name }, publisher: { '@id': (site || '') + '#business' } }, ...(g.faq ? [faqLd(g.faq)] : []), crumbs(['Home', ''], [g.title, `guides/${g.slug}.html`])],
+  body: up => `<article class="guide light"><div class="wrap"><nav class="crumb" aria-label="Breadcrumb"><a href="${up}index.html">Home</a> / <span aria-current="page">Guide</span></nav><h1>${e(g.title)}</h1><p class="intro">${e(g.lead)}</p>${answer ? `<p class="answer"><b>Short answer:</b> ${e(answer)}</p>` : ''}${g.body.map(b => block(b, up)).join('')}${g.faq ? `<h2>Common questions</h2>${qa(g.faq, up)}` : ''}<p><a class="btn" href="${up}index.html#contact">Talk to us about your plot</a></p><h2>More guides</h2><ul class="g-links">${guides.filter(o => o !== g).map(o => `<li><a href="${o.slug}.html">${e(o.title)}</a></li>`).join('')}</ul></div></article>` }); }
+
+/* ---------- material calculator ---------- */
+const K = c.calculator, extra = 1 + K.wallsPercent / 100;
+const range = (m, a) => { const r = v => Math.round(v * a / m.round) * m.round; return `${inr(r(m.min))} to ${inr(r(m.max))}`; };
+const rooms = [['Hall', 16, 12], ['Kitchen', 10, 10], ['Bedroom 1', 12, 12], ['Bedroom 2', 12, 10], ['Bathroom 1', 8, 5], ['Bathroom 2', 7, 4]];
+const per = n => K.perSqFt.find(m => m.name.startsWith(n));
+const calcFaq = [
+  ['How many bags of cement are needed for a 1,000 sq ft house?', `About ${range(per('Cement'), 1000)} bags of 50 kg for a normal concrete-framed house. That covers concrete, brickwork, plaster and flooring. Deep foundations or thicker slabs need more.`],
+  ['How much steel is needed per square foot?', `Plan for ${per('Steel').min} to ${per('Steel').max} kg for each square foot of built-up area. A 1,000 sq ft house needs roughly ${range(per('Steel'), 1000)} kg. The structural design gives the exact weight and bar sizes.`],
+  ['How do I find built-up area from room sizes?', `Multiply length by width for each room and add them up. Then add about ${K.wallsPercent}% for walls, passages and stairs. The calculator does this for you.`],
+  ['Can I order materials from these figures?', 'No. They are planning figures. Order from the quantities in your structural drawings, because soil, spans and the number of floors change the result.']];
+page({ file: calcUrl, script: 'calculator.js', title: 'Construction Material Calculator: Cement, Steel, Bricks', desc: `Free house construction calculator. Enter room sizes or built-up area to get cement bags, steel, bricks, sand and aggregate, plus building cost in ${city}.`,
+  ld: [business(), { '@type': 'WebApplication', name: 'House construction material calculator', applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'INR' }, provider: { '@id': (site || '') + '#business' }, ...(site && { url: abs(calcUrl) }) }, faqLd(calcFaq), crumbs(['Home', ''], ['Construction material calculator', calcUrl])],
+  body: up => `
+<section class="calc dark" aria-labelledby="calc-h"><div class="wrap">
+  <nav class="crumb" aria-label="Breadcrumb"><a href="${up}index.html">Home</a> / <span aria-current="page">Material calculator</span></nav>
+  <h1 id="calc-h">Construction material calculator</h1><p class="intro">Enter your room sizes or built-up area. See how much cement, steel, brick, sand and aggregate your house needs, and what it may cost to build in ${e(city)}.</p>
+  <form class="calc-grid" novalidate>
+    <div class="calc-in">
+      <fieldset class="tabs"><legend>Calculate from</legend><label><input type="radio" name="mode" value="rooms" checked><span>Room sizes</span></label><label><input type="radio" name="mode" value="area"><span>Built-up area</span></label></fieldset>
+      <div class="by-rooms"><p class="hint">Length and width in feet. Change these sample rooms to match your plan.</p>
+        <div class="r-head" aria-hidden="true"><span>Room</span><span>Length</span><span>Width</span><span></span></div>
+        <ol class="rooms">${rooms.map(r => `<li><input name="room" aria-label="Room name" value="${r[0]}"><input name="len" type="number" inputmode="decimal" min="1" max="200" step="any" aria-label="Length in feet" value="${r[1]}"><input name="wid" type="number" inputmode="decimal" min="1" max="200" step="any" aria-label="Width in feet" value="${r[2]}"><button type="button" class="del" aria-label="Remove ${r[0]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('')}</ol>
+        <button type="button" class="add">Add a room</button></div>
+      <div class="by-area" hidden><label for="sqft">Built-up area of one floor, in sq ft</label><input id="sqft" type="number" inputmode="numeric" min="100" max="20000" value="1000"></div>
+      <div class="pair"><div><label for="floors">Floors like this</label><select id="floors"><option value="1">1 (ground only)</option><option value="2">2 (G + 1)</option><option value="3">3 (G + 2)</option><option value="4">4 (G + 3)</option></select></div>
+      <div><label for="pack">Package for the cost</label><select id="pack">${c.packages.map((p, i) => `<option value="${i}"${p.popular ? ' selected' : ''}>${e(p.name)}</option>`).join('')}</select></div></div>
+    </div>
+    <div class="calc-out" role="region" aria-label="Your result"><div aria-live="polite"><p class="sum"><span>Total built-up area</span><b class="total">-</b><small class="how"></small></p></div>
+      <table><caption class="sr">Material quantities</caption><tbody>${K.perSqFt.map(m => `<tr><th scope="row">${e(m.name)}<small>${e(m.note)}</small></th><td><b>-</b> ${e(m.unit)}</td></tr>`).join('')}</tbody></table>
+      <p class="cost"><span>Estimated building cost</span><b>-</b><small></small></p>
+      <button class="btn" type="submit">Send this to LPK on WhatsApp</button><p class="status" role="status"></p></div>
+  </form>
+  <p class="note">Planning figures for a normal concrete-framed house, not a quotation or a structural design. The cost includes labour and materials at our package rates.</p></div>
+  <script type="application/json" class="calc-data">${JSON.stringify({ walls: K.wallsPercent, mats: K.perSqFt.map(({ name, unit, min, max, round }) => ({ name, unit, min, max, round })), packs: c.packages.map(p => ({ n: p.name, r: p.rate, m: p.minArea })), wa, company: name }).replace(/</g, '\\u003c')}</script>
+</section>
+<section class="light body"><div class="wrap"><h2>Material needed for common house sizes</h2><p class="intro">Total built-up area across all floors.</p>
+  <div class="t-scroll" tabindex="0" role="region" aria-label="Material table"><table class="sizes"><thead><tr><th scope="col">Built-up area</th>${K.perSqFt.map(m => `<th scope="col">${e(m.name.split(' (')[0])}<small>${e(m.unit)}</small></th>`).join('')}</tr></thead><tbody>${[600, 800, 1000, 1200, 1500, 2000].map(a => `<tr><th scope="row">${inr(a)} sq ft</th>${K.perSqFt.map(m => `<td>${range(m, a)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>
+<section class="body plain"><div class="wrap two"><div><h2>How the calculation works</h2><p>Room areas are added together, then increased by ${K.wallsPercent}% for walls, passages and stairs. That gives the built-up area of one floor. We multiply it by the number of floors, then by the usual quantity of each material per square foot.</p><ul class="ticks">${K.perSqFt.map(m => `<li>${e(m.name)}: ${m.min} to ${m.max} ${e(m.unit)} per sq ft</li>`).join('')}</ul><p>Your soil, column spacing and number of floors change the real figure. <a href="${up}services/structural-engineering-coimbatore.html">A structural design</a> gives exact quantities.</p></div><div><h2>Common questions</h2>${qa(calcFaq, up)}</div></div></section>
+<section class="light body"><div class="wrap"><h2>Want exact quantities for your plot?</h2><p class="intro">Send us your plan or plot size. We will prepare a detailed estimate.</p><p><a class="btn" href="${up}index.html#contact">Get a detailed quote</a></p></div></section>` });
 
 /* ---------- 404, sitemap, robots, manifest ---------- */
 page({ file: '404.html', title: 'Page not found', desc: 'This page does not exist.', ld: [business()], body: () => `<section class="p-hero dark nf"><div class="wrap"><h1>This page isn’t on the drawing.</h1><p class="intro">The address may have changed. Start again from the home page.</p><a class="btn" href="${site || './'}">Go to the home page</a></div></section>` });
