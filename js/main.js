@@ -14,7 +14,7 @@
   // Header
   const nav = $('.nav'), burger = $('.burger');
   const menu = open => { nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); document.body.style.overflow = open ? 'hidden' : ''; $$('main, footer').forEach(e => { e.inert = open; }); };
-  matchMedia('(min-width: 1021px)').addEventListener('change', e => e.matches && menu(false));
+  matchMedia('(min-width: 1141px)').addEventListener('change', e => e.matches && menu(false));
   burger.addEventListener('click', () => menu(!nav.classList.contains('open')));
   $('#menu').addEventListener('click', e => e.target.closest('a') && menu(false));
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); burger.focus(); } });
@@ -57,8 +57,9 @@
       new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) requestAnimationFrame(t => { last = t; glide(t); }); }).observe(rail);
     }
     rail.addEventListener('click', e => { const b = e.target.closest('[data-project]'); if (b) $('#project-' + b.dataset.project).showModal(); });
-    $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('.close,[data-close]')) d.close(); }));
   }
+
+  $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('.close,[data-close]')) d.close(); }));
 
   // Offer pop-up: opens after every page load, then again every few minutes while the visitor stays (repeatMinutes).
   // It waits if someone is typing, or has a window or the menu open. Once they contact LPK it stops repeating.
@@ -68,21 +69,25 @@
     let typed = 0, seen = false, done = false, times = 0;
     if (once) try { seen = !!sessionStorage.getItem(KEY); } catch {}
     addEventListener('input', () => { typed = Date.now(); }, true);
+    // A card at the bottom on phones, a window over the page on wider screens. Switches if the screen is resized or turned.
+    const phone = matchMedia('(max-width: 620px)'); let swap = false;
+    const show = () => { if (phone.matches) offer.show(); else offer.showModal(); };
+    phone.addEventListener('change', () => { if (offer.open) { swap = true; offer.close(); show(); } });
     const open = () => {
       if (offer.open || done) return;
       if (document.hidden || $('dialog[open]') || nav.classList.contains('open') || Date.now() - typed < 5000) return void setTimeout(open, 1000);
       if (once) try { sessionStorage.setItem(KEY, '1'); } catch {}
       if (times++ && d.again) title.textContent = d.again;
-      if (matchMedia('(max-width: 620px)').matches) offer.show(); else offer.showModal();
+      show();
       title.focus({ preventScroll: true });
     };
-    offer.addEventListener('close', () => { if (+d.repeat && !done) setTimeout(open, d.repeat * 60000); });
+    offer.addEventListener('close', () => { if (swap) { swap = false; return; } if (+d.repeat && !done) setTimeout(open, d.repeat * 60000); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && offer.open) offer.close(); });
     $('.call-now', offer)?.addEventListener('click', () => { done = true; });
     box.addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
     box.addEventListener('submit', e => {
       e.preventDefault();
-      const n = box.elements.name, p = box.elements.phone, { wa, company } = $('#enquiry').dataset;
+      const n = box.elements.name, p = box.elements.phone, { wa, company } = d;
       if (!n.value.trim()) { n.setAttribute('aria-invalid', 'true'); n.focus(); note.textContent = 'Enter your name.'; return; }
       if (p.value.replace(/\D/g, '').length < 10) { p.setAttribute('aria-invalid', 'true'); p.focus(); note.textContent = 'Enter a phone number with at least 10 digits.'; return; }
       const a = Object.assign(document.createElement('a'), { target: '_blank', rel: 'noopener', textContent: 'Open WhatsApp', href: `https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${company}, I would like a free quote.\nName: ${n.value.trim()}\nPhone: ${p.value.trim()}`)}` });
@@ -97,7 +102,7 @@
   if (ba) $('input', ba).addEventListener('input', e => ba.style.setProperty('--x', e.target.value + '%'));
 
   // Hide the call and WhatsApp shortcuts where the full contact details are on screen
-  const quick = $('.quick'), contact = $('#contact');
+  const quick = $('.quick'), contact = $('#contact, .calc-grid');
   if (quick && contact) new IntersectionObserver(([e]) => quick.classList.toggle('off', e.isIntersecting), { rootMargin: '0px 0px -35% 0px' }).observe(contact);
 
   // Material brand strip: without motion it is scrolled by hand
