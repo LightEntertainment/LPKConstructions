@@ -13,6 +13,9 @@
 
   // Header
   const nav = $('.nav'), burger = $('.burger');
+  // The big phone logo shrinks after the first bit of scrolling and returns at the top
+  const shrink = () => { const y = scrollY; if (y > 70) nav.classList.add('small'); else if (y < 12) nav.classList.remove('small'); };
+  addEventListener('scroll', shrink, { passive: true }); shrink();
   const menu = open => { nav.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); document.body.style.overflow = open ? 'hidden' : ''; $$('main, footer').forEach(e => { e.inert = open; }); };
   matchMedia('(min-width: 1141px)').addEventListener('change', e => e.matches && menu(false));
   burger.addEventListener('click', () => menu(!nav.classList.contains('open')));
