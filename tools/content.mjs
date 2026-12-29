@@ -65,7 +65,7 @@ export const extras = [
   ['Plumbing drawing', 'Systematic pipe layouts'], ['Plan approval', 'Drawings and documents'], ['Bank loan', 'Assistance and guidance'], ['Bore well', 'Drilling and installation'], ['Interior design', 'Living spaces, finished']
 ];
 export const faq = [
-  ['How much does it cost to build a house in Coimbatore?', 'Our packages run from ₹1,950 to ₹2,450 per square foot, depending on materials. A 1,200 sq ft house in the Premium package works out to about ₹25.2 lakh. Soil, site access and extras can change this, so we confirm it with an itemised estimate after a site visit.'],
+  ['How much does it cost to build a house in Coimbatore?', 'Our packages run from ₹1,999 to ₹3,499 per square foot, depending on materials. A 1,200 sq ft house in the Premium package works out to about ₹28.8 lakh. Soil, site access and extras can change this, so we confirm it with an itemised estimate after a site visit.'],
   ['How long does a house take to build?', 'A typical two-storey house is planned over many months, not weeks, because concrete, masonry and plaster each need curing time. You receive a stage-by-stage schedule before work begins.'],
   ['Do you help with building plan approval?', 'Yes. We prepare the drawings and guide you through the online application. Our guide explains which route applies to your plot.', 'guides/house-plan-approval-coimbatore.html'],
   ['Can you help with a home loan?', 'Yes. We guide you through the bank loan process and prepare the plans and estimate the bank asks for.'],
