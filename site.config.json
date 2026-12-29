@@ -4,7 +4,7 @@
   "tagline": "We Build Your Dream House",
   "phone": "82200 66622",
   "whatsapp": "82200 66622",
-  "email": "info@lpkconstruction.com",
+  "email": "",
   "contactPerson": "Er. L. Praveen Kumar",
   "address": { "street": "74, Kanadhara Lane, Rangai Gowdar Street", "locality": "Coimbatore", "region": "Tamil Nadu", "postalCode": "641001", "country": "IN" },
   "openingHours": [],
@@ -48,10 +48,68 @@
     ]
   },
   "packages": [
-    { "name": "Basic / Standard", "rate": [1950, 2000], "minArea": 1000, "items": ["Steel: Indrola / Aishwaryam", "Cement: JSW / Maha", "Red Bricks / Fly Ash", "Wood: Teak Main, UPVC Windows", "Electrical: Kundan / Fybros", "Pipes: Power / Kavery", "Elevation: Nil"] },
-    { "name": "Premium", "popular": true, "rate": [2100], "minArea": 1200, "items": ["Steel: Tata Tiscon / Vizag", "Cement: Dalmia / Ramco", "1st Quality Red Bricks", "Wood: Teak Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Finolex / Supreme", "Elevation: Normal"] },
-    { "name": "Luxury", "rate": [2450], "minArea": 1200, "items": ["Steel: Tata Tiscon / Vizag", "Cement: Ramco / UltraTech", "Teak Main Door", "Wood: Teak/Padauk Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Supreme / Vaasavi", "Elevation: Included"] }
+    { "name": "Basic", "rate": [1999, 2199], "minArea": 1000,
+      "items": ["Steel: Indrola / Aishwaryam", "Cement: JSW / Maha", "Red Bricks / Fly Ash", "Wood: Teak Main, UPVC Windows", "Electrical: Kundan / Fybros", "Pipes: Power / Kavery", "Elevation: Nil"],
+      "details": {
+        "Design": ["Floor plan for your plot", "Structural drawing", "Vastu changes at the plan stage"],
+        "Project management": ["Engineer checks each main stage", "One person to call", "Progress photos on WhatsApp"],
+        "Structure": ["Steel: Indrola / Aishwaryam", "Cement: JSW / Maha", "Red bricks or fly ash bricks", "Concrete frame as per the structural drawing"],
+        "Bathroom and plumbing": ["Pipes: Power / Kavery", "Wall tiles and anti-skid floor tiles", "Standard taps and fittings"],
+        "Flooring": ["Tiles in the hall, bedrooms and kitchen", "Anti-skid tiles in wet areas"],
+        "Kitchen and dining": ["Granite counter with sink", "Wall tiles above the counter"],
+        "Doors, windows and railing": ["Teak main door", "UPVC windows", "Steel stair and balcony railing"],
+        "Painting": ["Putty, primer and emulsion inside", "Exterior emulsion outside"],
+        "Electrical": ["Wires and switches: Kundan / Fybros", "Points marked with you before plastering"],
+        "What’s not included": ["Elevation design", "Compound wall and gate", "Sump, septic tank and borewell", "Approval and EB charges", "Loose furniture"]
+      } },
+    { "name": "Premium", "popular": true, "rate": [2399], "minArea": 1200,
+      "items": ["Steel: Tata Tiscon / Vizag", "Cement: Dalmia / Ramco", "1st Quality Red Bricks", "Wood: Teak Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Finolex / Supreme", "Elevation: Normal"],
+      "details": {
+        "Design": ["Everything in Basic", "Normal front elevation", "3D view before work starts"],
+        "Project management": ["Engineer checks each main stage", "One person to call", "Progress photos on WhatsApp"],
+        "Structure": ["Steel: Tata Tiscon / Vizag", "Cement: Dalmia / Ramco", "First quality red bricks", "Concrete frame as per the structural drawing"],
+        "Bathroom and plumbing": ["Pipes: Finolex / Supreme", "Wall tiles and anti-skid floor tiles", "Branded taps and fittings"],
+        "Flooring": ["Vitrified tiles in the hall and bedrooms", "Anti-skid tiles in wet areas", "Granite on the stairs"],
+        "Kitchen and dining": ["Granite counter with sink", "Wall tiles above the counter", "Points for chimney and water purifier"],
+        "Doors, windows and railing": ["Teak main door", "Saal wood windows", "Steel stair and balcony railing"],
+        "Painting": ["Putty, primer and emulsion inside", "Weather-proof emulsion outside"],
+        "Electrical": ["Wires and switches: Finolex or equal", "Points for AC and geyser", "Points marked with you before plastering"],
+        "What’s not included": ["Compound wall and gate", "Sump, septic tank and borewell", "Approval and EB charges", "Loose furniture"]
+      } },
+    { "name": "Luxury", "rate": [2999], "minArea": 1200,
+      "items": ["Steel: Tata Tiscon / Vizag", "Cement: Ramco / UltraTech", "Teak Main Door", "Wood: Teak/Padauk Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Supreme / Vaasavi", "Elevation: Included"],
+      "details": {
+        "Design": ["Everything in Premium", "Elevation design included", "Electrical and plumbing layout"],
+        "Project management": ["Engineer checks each main stage", "One person to call", "Progress photos on WhatsApp", "Samples shown before finishing starts"],
+        "Structure": ["Steel: Tata Tiscon / Vizag", "Cement: Ramco / UltraTech", "First quality red bricks", "Concrete frame as per the structural drawing"],
+        "Bathroom and plumbing": ["Pipes: Supreme / Vaasavi", "Full-height wall tiles", "Premium taps and fittings"],
+        "Flooring": ["Large vitrified tiles in the hall", "Anti-skid tiles in wet areas", "Granite on the stairs"],
+        "Kitchen and dining": ["Granite counter with sink", "Wall tiles above the counter", "Layout ready for a modular kitchen"],
+        "Doors, windows and railing": ["Teak or padauk main door", "Saal wood windows", "Stainless steel railing"],
+        "Painting": ["Putty, primer and premium emulsion inside", "Weather-proof emulsion outside"],
+        "Electrical": ["Wires and switches: Finolex or equal", "Points for AC, geyser and inverter", "Points marked with you before plastering"],
+        "What’s not included": ["Compound wall and gate", "Sump, septic tank and borewell", "Approval and EB charges", "Loose furniture"]
+      } },
+    { "name": "Ultra Luxury", "rate": [3499], "minArea": 1200,
+      "items": ["Steel: Tata Tiscon / Vizag", "Cement: Ramco / UltraTech", "Wood: Teak/Padauk Main, Saal Windows", "Electrical: Finolex / Equal", "Pipes: Supreme / Vaasavi", "Elevation: Included, designed with you"],
+      "details": {
+        "Design": ["Everything in Luxury", "Elevation designed with you", "Interior layout for the main rooms"],
+        "Project management": ["Engineer checks each main stage", "One person to call", "Progress photos on WhatsApp", "Help choosing finishes at the shop"],
+        "Structure": ["Steel: Tata Tiscon / Vizag", "Cement: Ramco / UltraTech", "First quality red bricks", "Concrete frame as per the structural drawing"],
+        "Bathroom and plumbing": ["Pipes: Supreme / Vaasavi", "Full-height designer wall tiles", "Top-range taps and fittings of your choice"],
+        "Flooring": ["Granite or large-format tiles in the hall", "Anti-skid tiles in wet areas", "Granite on the stairs"],
+        "Kitchen and dining": ["Granite or quartz counter", "Wall tiles of your choice", "Layout ready for a modular kitchen"],
+        "Doors, windows and railing": ["Designer teak or padauk main door", "Saal wood windows", "Glass or stainless steel railing"],
+        "Painting": ["Putty, primer and luxury emulsion inside", "Weather-proof emulsion outside", "Texture on one feature wall"],
+        "Electrical": ["Wires and switches: Finolex or equal", "Points for AC, geyser, inverter and CCTV", "Points marked with you before plastering"],
+        "What’s not included": ["Compound wall and gate", "Sump, septic tank and borewell", "Approval and EB charges", "Loose furniture"]
+      } }
   ],
+  "siteWork": {
+    "_help": "Add a project like this: { \"name\": \"Mr. Kumar house\", \"place\": \"Vadavalli\", \"area\": 1500, \"status\": \"Finished in 2026\", \"image\": \"assets/projects/kumar.jpg\" }. Put the photo in assets/projects.",
+    "completed": [],
+    "ongoing": []
+  },
   "calculator": {
     "wallsPercent": 25,
     "perSqFt": [
