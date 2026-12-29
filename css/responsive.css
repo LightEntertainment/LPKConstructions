@@ -67,8 +67,14 @@
 @media (prefers-reduced-motion:reduce){.open #menu>*{animation:none}}
 @media (max-width:899px){.d-list article{grid-template-columns:1fr}.d-list article:nth-child(even) img{order:0}.calc-link a{display:block}.calc-link a+a{margin:.8rem 0 0}}
 @media (max-width:480px){.est fieldset{display:grid;grid-template-columns:1fr 1fr}.est fieldset legend{grid-column:1/-1}.est fieldset label{margin:0 -1px -1px 0}.est fieldset label span{border-radius:0!important}}
-/* Large logo on phones */
-@media (max-width:620px) and (orientation:portrait){:root{--nav:80px}}
-@media (max-width:620px){.nav{padding-inline:.9rem}.brand{gap:.6rem;font-size:1.3rem;line-height:1.1}.brand img{width:128px}}
-@media (max-width:389px){.brand{font-size:1.2rem;gap:.5rem}.brand img{width:112px}}
+/* Big logo: fills the top of the phone screen, then shrinks once the page is scrolled */
+@media (max-width:620px){.nav{padding-inline:.9rem;transition:height .25s ease}.brand{gap:.6rem;font-size:1.3rem;line-height:1.1}.brand img{width:124px;transition:width .25s ease}}
+@media (max-width:389px){.brand{font-size:1.2rem;gap:.5rem}.brand img{width:110px}}
 @media (max-width:345px){.brand{font-size:1.05rem}.brand img{width:98px}}
+@media (max-width:620px) and (orientation:portrait){
+  :root{--nav:138px}html{scroll-padding-top:76px}.nav.small{--nav:76px}
+  .nav:not(.small) .brand{flex:1;flex-direction:column;justify-content:center;gap:.35rem;padding-left:48px;font-size:1.75rem}.nav:not(.small) .brand img{width:min(236px,62vw)}
+}
+@media (min-width:1141px){:root{--nav:86px}.brand{font-size:1.5rem}.brand img{width:138px}}
+@media (min-width:1141px) and (max-width:1260px){.brand{font-size:1.3rem;gap:.6rem}.brand img{width:116px}}
+@media (min-width:621px) and (max-width:1140px){.brand{font-size:1.5rem}.brand img{width:134px}}
