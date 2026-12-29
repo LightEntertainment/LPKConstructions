@@ -124,6 +124,10 @@
     f.addEventListener('input', calc); f.addEventListener('submit', e => e.preventDefault()); calc();
     const fill = () => { const d = $('#details'), t = calc(); if (!t) return; d.value = d.value.includes('Website estimate') ? d.value.replace(/^.*Website estimate:.*$/m, t) : (d.value ? d.value + '\n' : '') + t; };
     $('.btn', f).addEventListener('click', fill);
+    // Cards standing side by side open the same heading together, so they can be compared line by line
+    const cards = $$('.plan');
+    $$('.specs summary').forEach(s => s.addEventListener('click', () => { const d = s.parentElement, own = d.closest('.plan'), open = !d.open;
+      cards.forEach(c => { if (c !== own && Math.abs(c.offsetTop - own.offsetTop) < 4) $(`[data-k="${d.dataset.k}"]`, c).open = open; }); }));
     $$('[data-plan]').forEach(b => b.addEventListener('click', () => { f.elements.pkg.value = b.dataset.plan; fill(); }));
   }
 
