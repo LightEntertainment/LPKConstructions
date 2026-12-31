@@ -64,6 +64,21 @@
 
   $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('.close,[data-close]')) d.close(); }));
 
+  // Saves the enquiry in LPK's Google Sheet at the same time as WhatsApp opens. WhatsApp never waits for it.
+  // The link can only add an enquiry. If the connection drops it tries again, and the same enquiry is never saved twice.
+  const SAVE_TO = 'https://script.google.com/macros/s/AKfycbzcdCZxrn31eA7xlTZz6e607OELJxnlgbNtBs6hyVdEq8PamcamOQEvI2ur_6B32Rnz/exec';
+  const sent = new Map();
+  const save = row => {
+    if (!SAVE_TO) return;
+    const key = JSON.stringify(row); if (sent.has(key)) return;
+    const id = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+    sent.set(key, id);
+    const body = JSON.stringify({ action: 'enquiry', row: { id, ...row } });
+    const go = n => { const again = () => { if (n < 5) setTimeout(go, 4000 * n, n + 1); };
+      fetch(SAVE_TO, { method: 'POST', body, keepalive: true }).then(r => r.json()).then(a => { if (!a.ok && (a.code === 'busy' || a.code === 'error')) again(); }).catch(again); };
+    go(1);
+  };
+
   // Offer pop-up: opens after every page load, then again every few minutes while the visitor stays (repeatMinutes).
   // It waits if someone is typing, or has a window or the menu open. Once they contact LPK it stops repeating.
   const offer = $('.offer');
@@ -94,6 +109,7 @@
       if (!n.value.trim()) { n.setAttribute('aria-invalid', 'true'); n.focus(); note.textContent = 'Enter your name.'; return; }
       if (p.value.replace(/\D/g, '').length < 10) { p.setAttribute('aria-invalid', 'true'); p.focus(); note.textContent = 'Enter a phone number with at least 10 digits.'; return; }
       const a = Object.assign(document.createElement('a'), { target: '_blank', rel: 'noopener', textContent: 'Open WhatsApp', href: `https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${company}, I would like a free quote.\nName: ${n.value.trim()}\nPhone: ${p.value.trim()}`)}` });
+      save({ name: n.value.trim(), phone: p.value.trim(), source: 'Website pop-up' });
       done = true; note.replaceChildren('Your message is ready. Press send in WhatsApp. If it did not open: ', a); a.click();
       if (window.gtag) gtag('event', 'generate_lead', { method: 'popup' });
     });
@@ -134,7 +150,7 @@
     $$('[data-plan]').forEach(b => b.addEventListener('click', () => { f.elements.pkg.value = b.dataset.plan; fill(); }));
   }
 
-  // Enquiry: opens WhatsApp or email with the message filled in. Nothing is stored or sent by the site.
+  // Enquiry: opens WhatsApp or email with the message filled in, and saves the enquiry for LPK.
   const form = $('#enquiry');
   if (form) {
     const status = $('.status', form), { wa, email, company } = form.dataset;
@@ -148,6 +164,8 @@
       const rows = [['Name', f.name], ['Phone', f.phone], ['Email', f.email], ['Project type', f.type], ['Location', f.location], ['Budget', f.budget], ['Details', f.details]].filter(r => r[1].value.trim()).map(r => `${r[0]}: ${r[1].value.trim()}`);
       const text = `New enquiry for ${company}\n\n${rows.join('\n')}`;
       const link = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(text)}` : email ? `mailto:${email}?subject=${encodeURIComponent('Construction enquiry')}&body=${encodeURIComponent(text)}` : '';
+      const val = k => f[k].value.trim();
+      save({ name: val('name'), phone: val('phone'), email: val('email'), type: val('type'), location: val('location'), budget: val('budget'), details: val('details'), source: 'Website contact form' });
       status.replaceChildren();
       if (link) {
         const a = Object.assign(document.createElement('a'), { href: link, textContent: wa ? 'Open WhatsApp' : 'Open email' }); if (wa) { a.target = '_blank'; a.rel = 'noopener'; }
