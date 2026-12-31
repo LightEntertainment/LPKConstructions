@@ -181,6 +181,7 @@ const offer = (up, delay) => { const o = c.popup, low = c.packages.reduce((a, b)
     <ul>${o.points.map(s => `<li>${e(s)}</li>`).join('')}</ul>
     <form class="o-form" novalidate><div><label for="of-name">Your name</label><input id="of-name" name="name" autocomplete="name"></div><div><label for="of-phone">Phone number</label><input id="of-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></div>
       <button class="btn" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M8.5 8.5c0 4 3 7 7 7l1-2-2.3-1.2-1 1c-1.3-.5-2-1.300-2.500-2.500l1-1L10.500 7.500z"/></svg> Get my free quote</button><p class="o-status" role="status"></p></form>
+    <small>We also save your details so that we can call you back.</small>
     ${tel ? `<a class="btn ghost call-now" href="tel:${tel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.500 5-2.500 1.500a12 12 0 0 0 5.500 5.500L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15.500 15.500 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></svg> Call ${e(c.phone)}</a>` : ''}
     <small>*${o.startingPrice ? 'Conditions apply. Call us for details.' : `${e(low.name)} package, from ${inr(low.minArea)} sq ft.`}</small></div>
 </dialog>`; };
@@ -202,7 +203,7 @@ const contact = (up, h = 'h2', head = 'Let’s Build Something Extraordinary.') 
     ${field('location', 'Project location', '<input id="location" name="location" placeholder="Area or village">')}
     ${field('budget', 'Estimated budget', sel('budget', ['Below ₹25 lakh', '₹25 to 50 lakh', '₹50 lakh to ₹1 crore', '₹1 to 3 crore', 'Above ₹3 crore', 'Not decided']))}
     ${field('details', 'Project description', '<textarea id="details" name="details" rows="4" placeholder="Plot size, number of floors, when you want to start"></textarea>', 1)}
-    <div class="field wide"><button class="btn" type="submit">${wa || !c.email ? 'Send on WhatsApp' : 'Send by email'}</button><p class="status" role="status"></p></div>
+    <div class="field wide"><button class="btn" type="submit">${wa || !c.email ? 'Send on WhatsApp' : 'Send by email'}</button><p class="status" role="status"></p><small>We also save your details so that we can call you back.</small></div>
   </form></div>
 </section>`;
 
